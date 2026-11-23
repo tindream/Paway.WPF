@@ -104,8 +104,8 @@ namespace Paway.WPF
             DependencyProperty.Register(nameof(IShow), typeof(bool), typeof(ImageEXT));
         /// <summary>
         /// </summary>
-        internal static readonly DependencyProperty IShowTextProperty =
-            DependencyProperty.Register(nameof(IShowText), typeof(string), typeof(ImageEXT));
+        internal static readonly DependencyProperty ShowTextProperty =
+            DependencyProperty.Register(nameof(ShowText), typeof(string), typeof(ImageEXT));
 
         #endregion
 
@@ -285,7 +285,7 @@ namespace Paway.WPF
         [Browsable(false)]
         [Category("扩展")]
         [Description("显示操作栏")]
-        public bool IShow
+        internal bool IShow
         {
             get { return (bool)GetValue(IShowProperty); }
             set { SetValue(IShowProperty, value); }
@@ -297,10 +297,10 @@ namespace Paway.WPF
         [Browsable(false)]
         [Category("扩展")]
         [Description("显示文本")]
-        public string IShowText
+        internal string ShowText
         {
-            get { return (string)GetValue(IShowTextProperty); }
-            set { SetValue(IShowTextProperty, value); }
+            get { return (string)GetValue(ShowTextProperty); }
+            set { SetValue(ShowTextProperty, value); }
         }
 
         #endregion
@@ -563,11 +563,11 @@ namespace Paway.WPF
                 if (IPoint && GetPoint(point, out Point normal))
                 {
                     var color = this.bitmapSource.PixelColor((int)normal.X, (int)normal.Y);
-                    IShowText = $"{(int)normal.X}, {(int)normal.Y}[{color.R},{color.G},{color.B}]";
+                    ShowText = $"{(int)normal.X}, {(int)normal.Y}[{color.R},{color.G},{color.B}]";
                 }
                 else
                 {
-                    IShowText = null;
+                    ShowText = null;
                 }
                 if (iMoving)
                 {

@@ -50,8 +50,11 @@
                                              ImageWidth="24" ImageStretch="Uniform" Image="pack://application:,,,/Paway.WPF;component/Images/pImage/folder_gray.png|pack://application:,,,/Paway.WPF;component/Images/pImage/folder.png" 
                                              Command="{Binding ButtonClickCommand, RelativeSource={RelativeSource TemplatedParent}}" CommandParameter="打开文件位置"
                                              Visibility="{Binding IFolderShow, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource boolToVisible}}" Cursor="Hand" />
-                            <TextBlock DockPanel.Dock="Right" FontSize="12" Width="Auto" 
-                                       Text="{Binding IShowText, RelativeSource={RelativeSource TemplatedParent}}"/>
+                            <Border DockPanel.Dock="Right" Background="#A0FFFFFF" Padding="5,3" CornerRadius="3"
+                                    VerticalAlignment="Center"
+                                    Visibility="{Binding ShowText, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource nullToCollapsed}}">
+                                <TextBlock FontSize="12" Width="Auto" Text="{Binding ShowText, RelativeSource={RelativeSource TemplatedParent}}"/>
+                            </Border>
                             <TextBlock Margin="5" IsHitTestVisible="False"
                                        Text="{Binding Title, RelativeSource={RelativeSource TemplatedParent}}"/>
                         </DockPanel>
