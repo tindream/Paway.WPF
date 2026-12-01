@@ -682,10 +682,14 @@ namespace Paway.WPF
                     NewLineOnAttributes = true
                 };
                 var strbuild = new StringBuilder();
-                var xmlwrite = XmlWriter.Create(strbuild, settings);
+                //原实现既不 Flush 也不 Close XmlWriter：内容还在内部缓冲里，StringBuilder 取到的是空串（实测长度为 0）
+                //改为 using 关闭写入器后再取值
                 try
                 {
-                    XamlWriter.Save(ctrl.Template, xmlwrite);
+                    using (var xmlwrite = XmlWriter.Create(strbuild, settings))
+                    {
+                        XamlWriter.Save(ctrl.Template, xmlwrite);
+                    }
                     xaml = strbuild.ToString();
                 }
                 catch (Exception ex)

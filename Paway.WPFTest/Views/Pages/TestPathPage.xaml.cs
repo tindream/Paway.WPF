@@ -31,6 +31,10 @@ namespace Paway.Test
         public override void OnApplyTemplate()
         {
             base.OnApplyTemplate();
+            //实测：同一个 Page 实例重复装入 Frame、切页再回来时，OnApplyTemplate 只触发一次，
+            //重入只走 Loaded；保留判空是为模板真被替换（换皮肤/显式换 Template）时，
+            //不会把已切换成 pathRed 的 Content 误当作 pathBlue，导致两个字段指向同一实例
+            if (this.pathBlue != null) return;
             this.pathBlue = transition.Content as Path;
             this.pathRed = new Path
             {

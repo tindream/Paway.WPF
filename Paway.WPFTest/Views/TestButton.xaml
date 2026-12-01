@@ -27,6 +27,7 @@
             </Grid>
 
             <ButtonEXT Content="Success"  Type="Success"/>
+            <ButtonEXT Content="Error"  IsLight="True" ShortKey="D" ShortcutKey="E" Click="ButtonEXT_Click"  />
             <ButtonEXT Content="Error"  Type="Error"/>
             
         </StackPanel>

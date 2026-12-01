@@ -421,6 +421,8 @@ namespace Paway.WPF
                     else if (!IsGroup && this.ItemsSource is ObservableCollection<ITreeViewItem> list)
                     {
                         var index = list.IndexOf(toItem);
+                        //目标项不在根集合（数据源与可视树不同步）时 IndexOf 返回 -1，Insert 会抛 ArgumentOutOfRangeException
+                        if (index < 0) index = list.Count;
                         list.Insert(index, fromItem);
                         OnDragCompleted(fromItem, toItem, e.RoutedEvent);
                     }

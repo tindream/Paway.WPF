@@ -155,13 +155,14 @@ namespace Paway.WPF
         {
             if (!content.IsEmpty())
             {
-                Paragraph block;
+                Paragraph block = null;
                 if (iAppend)
                 {
                     if (Document.Blocks.Count <= 0) Document.Blocks.Add(new Paragraph());
-                    block = (Paragraph)Document.Blocks.LastBlock;
+                    //末尾块可能是粘贴进来的 Table/Section 等非 Paragraph，直接强转会抛 InvalidCastException
+                    block = Document.Blocks.LastBlock as Paragraph;
                 }
-                else
+                if (block == null)
                 {
                     block = new Paragraph();
                     Document.Blocks.Add(block);
@@ -190,7 +191,13 @@ namespace Paway.WPF
         public void AddLine(Color color)
         {
             if (Document.Blocks.Count <= 0) Document.Blocks.Add(new Paragraph());
-            var block = (Paragraph)Document.Blocks.LastBlock;
+            //同 AddLine(iAppend)：末尾块不一定是 Paragraph，直接强转会抛异常
+            var block = Document.Blocks.LastBlock as Paragraph;
+            if (block == null)
+            {
+                block = new Paragraph();
+                Document.Blocks.Add(block);
+            }
             block.Padding = new Thickness(0, 4, 0, 4);
 
             //底部边框 = 分割线

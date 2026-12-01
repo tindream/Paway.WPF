@@ -58,9 +58,8 @@ namespace Paway.Model
             if (e.ClickCount == 2)
             {
                 //被非托管宿主启动或作为插件加载时 GetEntryAssembly 可能为 null
-                var entry = Assembly.GetEntryAssembly() ?? Assembly.GetExecutingAssembly();
-                var version = $"V{entry.GetName().Version}";
-                WeakReferenceMessenger.Default.Send(new StatuMessage(version, true));
+                var version = PMethod.Version();
+                WeakReferenceMessenger.Default.Send(new StatuMessage($"V{version}", true));
             }
         }
     }

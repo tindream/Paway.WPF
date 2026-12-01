@@ -1,4 +1,4 @@
-using CommunityToolkit.Mvvm.Input;
+ï»¿using CommunityToolkit.Mvvm.Input;
 using OxyPlot;
 using OxyPlot.Annotations;
 using OxyPlot.Axes;
@@ -93,14 +93,15 @@ namespace Paway.Test
             if (e.Source is DataGridEXT dataGrid)
             {
                 var p = dataGrid.Columns.Predicate<ListViewItemModel>(e.Filter);
-                e.List = this.list.AsParallel().Where(p).ToList();
+                //PLINQ åœ¨æ— åºæºä¸Šä¸ä¿è¯ç»“æœé¡ºåºï¼Œä¸”åˆ—è¡¨æ•°æ®é‡å¾ˆå°ï¼Œçº¿ç¨‹è°ƒåº¦å¼€é”€å¤§äºè¿‡æ»¤æœ¬èº«
+                e.List = this.list.Where(p).ToList();
             }
         });
 
         public TestComboBoxModel()
         {
             list.Add(new ListViewItemModel("Hello"));
-            list.Add(new ListViewItemModel("ÄãºÃ123")
+            list.Add(new ListViewItemModel("ä½ å¥½123")
             {
                 IsEnabled = false,
                 Image = new ImageSourceEXT(null, @"pack://application:,,,/Paway.Test;component/Images/close_white.png")
@@ -116,35 +117,35 @@ namespace Paway.Test
         }
         private void AddComboMulti()
         {
-            MultiList.Add(new ComboBoxItemModel("ÕÅÈı") { IsChecked = true });
-            MultiList.Add(new ComboBoxItemModel("ÀîËÄ"));
-            MultiList.Add(new ComboBoxItemModel("ÍõÎå"));
-            MultiList.Add(new ComboBoxItemModel("ÂíÁù"));
-            MultiList.Add(new ComboBoxItemModel("ÕÔÆß") { IsChecked = true });
-            MultiList.Add(new ComboBoxItemModel("Íõ°Ë"));
-            MultiList.Add(new ComboBoxItemModel("³Â¾Å"));
+            MultiList.Add(new ComboBoxItemModel("å¼ ä¸‰") { IsChecked = true });
+            MultiList.Add(new ComboBoxItemModel("æå››"));
+            MultiList.Add(new ComboBoxItemModel("ç‹äº”"));
+            MultiList.Add(new ComboBoxItemModel("é©¬å…­"));
+            MultiList.Add(new ComboBoxItemModel("èµµä¸ƒ") { IsChecked = true });
+            MultiList.Add(new ComboBoxItemModel("ç‹å…«"));
+            MultiList.Add(new ComboBoxItemModel("é™ˆä¹"));
         }
         private void AddTree()
         {
-            var treeInfo = new TreeViewItemModel("µ¥Î»Ãû³Æ(3/7)", true);
+            var treeInfo = new TreeViewItemModel("å•ä½åç§°(3/7)", true);
             this.TreeList.Add(treeInfo);
-            var treeInfo2 = new TreeViewItemModel("Î´·Ö×éÁªÏµÈË(2/4)", true);
+            var treeInfo2 = new TreeViewItemModel("æœªåˆ†ç»„è”ç³»äºº(2/4)", true);
             treeInfo.Add(treeInfo2);
-            treeInfo2.Add("Áõ°ô", "ÎÒÒª×ßÏòÌì¿Õ£¡", "3ÈË");
-            treeInfo2.Add("Áõ°ô1", "ÎÒÒª×ßÏòÌì¿Õ£¡", "3ÈË");
-            treeInfo2.Add("Áõ°ô2", "ÎÒÒª×ßÏòÌì¿Õ£¡", "3ÈË");
-            treeInfo2.Add("Áõ°ô3", "ÎÒÒª×ßÏòÌì¿Õ£¡", "3ÈË");
-            treeInfo2.Add("Áõ°ô4", "ÎÒÒª×ßÏòÌì¿Õ£¡", "3ÈË");
-            treeInfo2.Add("Áõ°ô5", "ÎÒÒª×ßÏòÌì¿Õ£¡", "3ÈË");
-            treeInfo2.Add("Áõ°ô6", "ÎÒÒª×ßÏòÌì¿Õ£¡", "3ÈË");
-            treeInfo2.Add("Áõ°ô7", "ÎÒÒª×ßÏòÌì¿Õ£¡", "3ÈË");
+            treeInfo2.Add("åˆ˜æ£’", "æˆ‘è¦èµ°å‘å¤©ç©ºï¼", "3äºº");
+            treeInfo2.Add("åˆ˜æ£’1", "æˆ‘è¦èµ°å‘å¤©ç©ºï¼", "3äºº");
+            treeInfo2.Add("åˆ˜æ£’2", "æˆ‘è¦èµ°å‘å¤©ç©ºï¼", "3äºº");
+            treeInfo2.Add("åˆ˜æ£’3", "æˆ‘è¦èµ°å‘å¤©ç©ºï¼", "3äºº");
+            treeInfo2.Add("åˆ˜æ£’4", "æˆ‘è¦èµ°å‘å¤©ç©ºï¼", "3äºº");
+            treeInfo2.Add("åˆ˜æ£’5", "æˆ‘è¦èµ°å‘å¤©ç©ºï¼", "3äºº");
+            treeInfo2.Add("åˆ˜æ£’6", "æˆ‘è¦èµ°å‘å¤©ç©ºï¼", "3äºº");
+            treeInfo2.Add("åˆ˜æ£’7", "æˆ‘è¦èµ°å‘å¤©ç©ºï¼", "3äºº");
 
-            treeInfo2 = new TreeViewItemModel("Î´·Ö×éÁªÏµÈË", true);
+            treeInfo2 = new TreeViewItemModel("æœªåˆ†ç»„è”ç³»äºº", true);
             treeInfo.Add(treeInfo2);
-            treeInfo2.Add("Áõ°ôA", "ÎÒÒª×ßÏòÌì¿Õ£¡", "3ÈË");
-            treeInfo2.Add("Áõ°ôB", "ÎÒÒª×ßÏòÌì¿Õ£¡", "3ÈË");
-            treeInfo2.Add("Áõ°ôC", "ÎÒÒª×ßÏòÌì¿Õ£¡", "3ÈË");
-            treeInfo2.Add("Áõ°ô5", "ÎÒÒª×ßÏòÌì¿Õ£¡", "3ÈË");
+            treeInfo2.Add("åˆ˜æ£’A", "æˆ‘è¦èµ°å‘å¤©ç©ºï¼", "3äºº");
+            treeInfo2.Add("åˆ˜æ£’B", "æˆ‘è¦èµ°å‘å¤©ç©ºï¼", "3äºº");
+            treeInfo2.Add("åˆ˜æ£’C", "æˆ‘è¦èµ°å‘å¤©ç©ºï¼", "3äºº");
+            treeInfo2.Add("åˆ˜æ£’5", "æˆ‘è¦èµ°å‘å¤©ç©ºï¼", "3äºº");
 
             this.TreeId = treeInfo2.Children[0].Id;
         }

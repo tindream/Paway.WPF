@@ -59,6 +59,8 @@ namespace Paway.WPF
                 storyboard.Completed += (sender2, e2) =>
                 {
                     completedFunc?.Invoke();
+                    //可控动画(Begin(element,true))完成后时钟仍被计时器持有，不清除会随每次弹框累积（时钟与目标控件无法回收）
+                    storyboard.Remove(element);
                     var myAdornerLayer = PMethod.ReloadAdorner(adornedElement);
                     myAdornerLayer?.Remove(this);
                 };

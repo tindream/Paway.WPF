@@ -233,6 +233,8 @@ namespace Paway.WPF
         /// </summary>
         public void StartTransition()
         {
+            //XAML 里先设 TransitionType 时模板还没应用，Current 为 null，Width/Height 分支读 ActualWidth 会 NRE
+            if (CurrentContentPresentationSite == null) return;
             if (PreviousContentPresentationSite != null) PreviousContentPresentationSite.RenderTransform = null;
             switch (TransitionType)
             {

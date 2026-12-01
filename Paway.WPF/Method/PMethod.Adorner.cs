@@ -410,7 +410,9 @@ namespace Paway.WPF
         }
         private static void NoticeClear(AdornerNoticeInfo adornerNotice, Action completed)
         {
-            AnimationHelper.Start(adornerNotice.Border, TransitionType.ToRight, completed: () =>
+            //原实现在调用线程直接 BeginAnimation，后台线程调用 NoticeClear 会跨线程访问 UI 抛异常；
+            //这里用 BeginInvoke 而非 Invoke，避免持 adornerNoticeLock 的调用线程与 UI 线程互相等待
+            Invoke(() => AnimationHelper.Start(adornerNotice.Border, TransitionType.ToRight, completed: () =>
             {
                 if (adornerNotice.Border.Tag is Storyboard storyboard1)
                 {
@@ -420,7 +422,7 @@ namespace Paway.WPF
                 //常驻消息（time<0）走不到自动完成分支，会永久占用静态列表并影响后续消息的堆叠位置
                 NoticeRemove(adornerNotice);
                 completed?.Invoke();
-            });
+            }));
         }
         /// <summary>
         /// 从通知列表与装饰层移除

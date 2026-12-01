@@ -90,6 +90,8 @@ namespace Paway.WPF
         /// <param name="forever">无限重复(默认true)</param>
         public static void AutoScroll(ScrollViewer scrollViewer, double time = -1, double beginTime = 2, bool forever = true)
         {
+            //ScrollableHeight/Width 变化会反复进入本方法，旧 Storyboard 是 Forever 的，不停止就与新动画叠加，越滚越快
+            if (scrollViewer.Tag is ScrollViewerScrollInfo oldInfo) oldInfo.Stop();
             var autoTime = time;
             if (beginTime <= 0) beginTime = 0.1;
             if (time < 0)

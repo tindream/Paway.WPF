@@ -221,6 +221,20 @@ namespace Paway.WPF
             base.OnPreviewMouseLeftButtonUp(e);
         }
         /// <summary>
+        /// 拖动中鼠标捕获意外丢失（切换窗口、被其它控件抢占）时复位，否则 startPoint 不清空、IDrag 恒为 true，
+        /// 光标卡在 Hand 且自动滚动永远无法恢复
+        /// </summary>
+        protected override void OnLostMouseCapture(MouseEventArgs e)
+        {
+            base.OnLostMouseCapture(e);
+            if (this.startPoint != null)
+            {
+                this.startPoint = null;
+                this.IDrag = false;
+                if (this.Parent(out Window window)) window.Cursor = null;
+            }
+        }
+        /// <summary>
         /// 计算移动距离
         /// </summary>
         private void Calc(Point endPoint)

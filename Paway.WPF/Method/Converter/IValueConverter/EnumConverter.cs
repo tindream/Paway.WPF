@@ -21,7 +21,8 @@ namespace Paway.WPF
             {
                 return e.Description();
             }
-            throw new NotImplementedException();
+            //源值为 null/UnsetValue（选中项为空、绑定未就绪）时每次转换都抛异常，绑定错误日志被刷满；返回未设置值交给显示层
+            return DependencyProperty.UnsetValue;
         }
         public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
         {

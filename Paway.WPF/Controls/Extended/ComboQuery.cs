@@ -101,6 +101,9 @@ namespace Paway.WPF
         public ComboQuery()
         {
             DefaultStyleKey = typeof(ComboQuery);
+            //Window 生命周期长于本控件，订阅必须随 Unloaded 解绑，否则控件被移出可视树后无法回收
+            Loaded += ComboQuery_Loaded;
+            Unloaded += ComboQuery_Unloaded;
         }
         private static void OnSelectedItemChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
@@ -157,11 +160,7 @@ namespace Paway.WPF
                 gridView.RowDoubleEvent -= GridView_RowDoubleEvent;
                 gridView.RowDoubleEvent += GridView_RowDoubleEvent;
             }
-            if (this.Parent(out Window window))
-            {
-                window.LocationChanged -= Window_LocationChanged;
-                window.LocationChanged += Window_LocationChanged;
-            }
+            //Window.LocationChanged 的订阅改到 Loaded/Unloaded 中成对处理，这里不再重复订阅
             this.KeyUp -= ComboQuery_KeyUp;
             this.KeyUp += ComboQuery_KeyUp;
             if (this.ItemsSource != null && this.List == null)
@@ -169,6 +168,26 @@ namespace Paway.WPF
                 this.List = this.ItemsSource.GenericType().GenericList();
                 foreach (var item in this.ItemsSource) this.List.Add(item);
             }
+        }
+        private Window watchWindow;
+        private void ComboQuery_Loaded(object sender, RoutedEventArgs e)
+        {
+            ReleaseWindow();
+            if (this.Parent(out Window window))
+            {
+                this.watchWindow = window;
+                window.LocationChanged += Window_LocationChanged;
+            }
+        }
+        private void ComboQuery_Unloaded(object sender, RoutedEventArgs e)
+        {
+            ReleaseWindow();
+        }
+        private void ReleaseWindow()
+        {
+            if (this.watchWindow == null) return;
+            this.watchWindow.LocationChanged -= Window_LocationChanged;
+            this.watchWindow = null;
         }
         private void Window_LocationChanged(object sender, EventArgs e)
         {
@@ -189,7 +208,8 @@ namespace Paway.WPF
                 this.SelectedItem = gridView.SelectedItem;
             }
             IsDropDownOpen = false;
-            textBox.Focus();
+            //自定义模板可能不含 PART_EditableTextBox
+            textBox?.Focus();
         }
         private void Popup_Opened(object sender, EventArgs e)
         {
@@ -204,7 +224,7 @@ namespace Paway.WPF
             {
                 result = gridView.Select(this.SelectedValuePath, this.SelectedValue);
             }
-            if (result) textBox.Focus();
+            if (result) textBox?.Focus();
         }
         private void GridView_RefreshEvent(DataGridEXT obj)
         {
@@ -265,7 +285,7 @@ namespace Paway.WPF
         /// </summary>
         protected override void OnPreviewKeyDown(KeyEventArgs e)
         {
-            if (gridView == null)
+            if (gridView == null || textBox == null)
             {
                 base.OnPreviewKeyDown(e);
                 return;

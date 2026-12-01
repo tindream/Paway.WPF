@@ -96,8 +96,9 @@ namespace Paway.WPF
 
         /// <summary>
         /// </summary>
+        //原实现注册 owner 误写为 ListViewCustom（复制残留），与属性的宿主类型不一致
         public static readonly DependencyProperty IsNormalProperty =
-            DependencyProperty.RegisterAttached(nameof(IsNormal), typeof(bool), typeof(ListViewCustom),
+            DependencyProperty.RegisterAttached(nameof(IsNormal), typeof(bool), typeof(ListBoxItemEXT),
             new PropertyMetadata(false, OnNormalChanged));
         private static void OnNormalChanged(DependencyObject obj, DependencyPropertyChangedEventArgs e)
         {

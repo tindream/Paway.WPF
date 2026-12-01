@@ -145,6 +145,9 @@ namespace Paway.WPF
         public ComboTree()
         {
             DefaultStyleKey = typeof(ComboTree);
+            //Window 生命周期长于本控件，订阅必须随 Unloaded 解绑，否则控件被移出可视树后无法回收
+            Loaded += ComboTree_Loaded;
+            Unloaded += ComboTree_Unloaded;
         }
 
         #region 关联选择
@@ -181,13 +184,29 @@ namespace Paway.WPF
                 treeView.SelectedItemChanged -= TreeView_SelectedItemChanged;
                 treeView.SelectedItemChanged += TreeView_SelectedItemChanged;
             }
-            if (this.Parent(out Window window))
-            {
-                window.LocationChanged -= Window_LocationChanged;
-                window.LocationChanged += Window_LocationChanged;
-            }
+            //Window.LocationChanged 的订阅改到 Loaded/Unloaded 中成对处理，这里不再重复订阅
             this.KeyUp -= ComboTree_KeyUp;
             this.KeyUp += ComboTree_KeyUp;
+        }
+        private Window watchWindow;
+        private void ComboTree_Loaded(object sender, RoutedEventArgs e)
+        {
+            ReleaseWindow();
+            if (this.Parent(out Window window))
+            {
+                this.watchWindow = window;
+                window.LocationChanged += Window_LocationChanged;
+            }
+        }
+        private void ComboTree_Unloaded(object sender, RoutedEventArgs e)
+        {
+            ReleaseWindow();
+        }
+        private void ReleaseWindow()
+        {
+            if (this.watchWindow == null) return;
+            this.watchWindow.LocationChanged -= Window_LocationChanged;
+            this.watchWindow = null;
         }
         private void Window_LocationChanged(object sender, EventArgs e)
         {
@@ -216,7 +235,8 @@ namespace Paway.WPF
                 if (this.SelectedValue?.Equals(value) == true) this.InitText2(item);
                 this.SelectedItem = item;
                 this.IsDropDownOpen = false;
-                textBox.Focus();
+                //自定义模板可能不含 PART_EditableTextBox
+                textBox?.Focus();
             }
         }
         private void TreeView_SelectedItemChanged(object sender, RoutedPropertyChangedEventArgs<object> e)
@@ -320,6 +340,12 @@ namespace Paway.WPF
             if (!IQuery)
             {
                 e.Handled = true;
+                base.OnPreviewKeyDown(e);
+                return;
+            }
+            //下面直接解引用 textBox/treeView，自定义模板缺部件时会 NRE
+            if (textBox == null || treeView == null)
+            {
                 base.OnPreviewKeyDown(e);
                 return;
             }

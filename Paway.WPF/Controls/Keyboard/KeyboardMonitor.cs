@@ -92,6 +92,8 @@ namespace Paway.WPF
                     }
                     else keyboardType = KeyboardType.All;
                 }
+                //先退订：装饰层创建失败时 CloseKeyboard 不会走到退订，重复打开会叠加同名处理器
+                owner.PreviewMouseLeftButtonDown -= Owner_PreviewMouseLeftButtonDown;
                 owner.PreviewMouseLeftButtonDown += Owner_PreviewMouseLeftButtonDown;
                 FrameworkElement keyboardElement = null;
                 var iKeyboardWindow = true;

@@ -244,8 +244,9 @@ namespace Paway.WPF
             var column = eventArgs.Column;
             //use a ListCollectionView to do the sort.
             var source = CollectionViewSource.GetDefaultView(this.ItemsSource);
-            var property = this.type.Property(column.SortMemberPath);
-            if (source is ListCollectionView list && property.PropertyType.Name == nameof(String))
+            //ItemsSource 为空时 type 可能未初始化，自定义列的 SortMemberPath 也可能不在实体里，Property 会返回 null
+            var property = this.type?.Property(column.SortMemberPath);
+            if (source is ListCollectionView list && property != null && property.PropertyType.Name == nameof(String))
             {
                 //i do some custom checking based on column to get the right comparer
                 //i have different comparers for different columns. I also handle the sort direction
@@ -324,6 +325,8 @@ namespace Paway.WPF
         /// </summary>
         internal void AddColumn(string header, DataTemplate template)
         {
+            //OnApplyTemplate 在换主题/重建模板时会再次调用，重复调用会累积出重复列
+            if (columnsReady.Exists(c => c is DataGridTemplateColumn temp && temp.CellTemplate == template && object.Equals(temp.Header, header))) return;
             columnsReady.Add(new DataGridTemplateColumn() { Header = header, CellTemplate = template, Width = new DataGridLength(1, DataGridLengthUnitType.Star) });
         }
         /// <summary>
@@ -402,7 +405,9 @@ namespace Paway.WPF
                 }
                 //column.MinWidth = 64; 
                 if (column.Header == null) column.Header = property.Text(); //if (!(column.Header is FrameworkElement)) 
-                if (column is DataGridTextColumn text && text.ElementStyle.Setters.Count == 1 && (text.ElementStyle.Setters[0] as Setter).Property.Name == "Margin")
+                //ElementStyle 未显式设置时为 null(自动生成的列)，直接取 Setters 会 NRE
+                if (column is DataGridTextColumn text && text.ElementStyle != null && text.ElementStyle.Setters.Count == 1 &&
+                    (text.ElementStyle.Setters[0] as Setter)?.Property.Name == "Margin")
                 {
                     if (TryFindResource("Text" + this.HorizontalContentAlignment) is Style style)
                     {

@@ -69,7 +69,7 @@ namespace Paway.WPF
         /// <summary>
         /// </summary>
         public static readonly DependencyProperty ShortcutControlProperty =
-            DependencyProperty.RegisterAttached(nameof(ShortcutControl), typeof(ModifierKeys), typeof(ButtonEXT));
+            DependencyProperty.RegisterAttached(nameof(ShortcutControl), typeof(ModifierKeys), typeof(ButtonEXT), new PropertyMetadata(ModifierKeys.Control));
         /// <summary>
         /// </summary>
         public static readonly DependencyProperty ShortcutKeyProperty =
@@ -225,7 +225,7 @@ namespace Paway.WPF
         }
         /// <summary>
         /// 控制键
-        /// <para>默认值：None</para>
+        /// <para>默认值：Control</para>
         /// </summary>
         [Category("扩展")]
         [Description("控制键")]
@@ -369,7 +369,8 @@ namespace Paway.WPF
         {
             base.OnApplyTemplate();
             ReleaseKeyWindow();
-            if (Command != null && this.Parent(out Window window))
+            //Command 多由绑定在模板应用之后才赋值，此处若要求 Command 非空会导致快捷键永久不注册；
+            if (this.Parent(out Window window))
             {
                 this.keyWindow = window;
                 window.KeyDown -= Window_PreviewKeyDown;
@@ -390,18 +391,20 @@ namespace Paway.WPF
         private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
         {
             if (!this.IsLoaded) return;
-            if (this.Command != null)
+            //原实现只在 Command 非空时响应快捷键：只用 Click 的按钮界面上会显示 "(D)" 提示，但按键毫无反应。
+            //这里补上 Click 回退，Command 与 Click 两种用法行为一致（OnClick 内部会触发 Click 事件与操作日志）。
+            if (ShortKey != Key.None && e.Key == ShortKey)
             {
-                if (e.Key == ShortKey)
-                {
-                    Command.Execute(this.CommandParameter);
-                    e.Handled = true;
-                }
-                else if ((Keyboard.Modifiers & ModifierKeys.Control) == ShortcutControl && e.Key == ShortcutKey)
-                {
-                    Command.Execute(this.CommandParameter);
-                    e.Handled = true;
-                }
+                if (this.Command != null) Command.Execute(this.CommandParameter);
+                this.OnClick();
+                e.Handled = true;
+            }
+            else if (ShortcutKey != Key.None && (Keyboard.Modifiers & ShortcutControl) == ShortcutControl && e.Key == ShortcutKey)
+            {
+                var a = Keyboard.Modifiers;
+                if (this.Command != null) Command.Execute(this.CommandParameter);
+                this.OnClick();
+                e.Handled = true;
             }
         }
 

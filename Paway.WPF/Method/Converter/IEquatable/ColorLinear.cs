@@ -161,7 +161,11 @@ namespace Paway.WPF
                 }
                 if (strs.Length > 2)
                 {
-                    if (!string.IsNullOrEmpty(strs[2])) alpha = Convert.ToInt32(strs[2], culture);
+                    //原始实现用 Convert.ToInt32(strs[2], culture)：非法输入直接抛 FormatException 使 XAML 加载失败，且结果受区域设置影响
+                    if (!string.IsNullOrEmpty(strs[2]))
+                    {
+                        if (int.TryParse(strs[2], NumberStyles.Integer, CultureInfo.InvariantCulture, out var alphaValue)) alpha = alphaValue;
+                    }
                     else if (old != null) alpha = old.Alpha;
                 }
                 return new ColorLinear(start, end, alpha, old);

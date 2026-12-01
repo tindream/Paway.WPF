@@ -70,5 +70,9 @@ namespace Paway.Test
         {
             storyboard.Stop(this);
         }
+        private void ButtonEXT_Click(object sender, RoutedEventArgs e)
+        {
+            Method.Hit(this, "Hello");
+        }
     }
 }

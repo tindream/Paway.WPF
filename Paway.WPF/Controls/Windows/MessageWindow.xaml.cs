@@ -41,6 +41,10 @@ namespace Paway.WPF
 
         private static MessageWindow window;
         private IntPtr Handle;
+        /// <summary>
+        /// 是否已关闭，避免重复 Close
+        /// </summary>
+        private bool iClosed;
         private FrameworkElement parentElement;
         private Window parentWindow;
         private readonly ManualResetEvent manualResetEvent = new ManualResetEvent(false);
@@ -94,6 +98,7 @@ namespace Paway.WPF
         /// </summary>
         protected override void OnClosed(EventArgs e)
         {
+            this.iClosed = true;
             //静态字段持有窗体与父元素：不清空会把已关闭的提示窗及其整棵可视树一直钉在内存里
             if (ReferenceEquals(window, this)) window = null;
             try { this.manualResetEvent.Set(); }
@@ -105,7 +110,7 @@ namespace Paway.WPF
         private void LoadParent(FrameworkElement element, int timeout)
         {
             this.Handle = element.Handle();
-            var point = element.PointToScreen(new Point(0, 0));
+            var point = ScreenToDip(element, element.PointToScreen(new Point(0, 0)));
             this.Left = point.X + (element.ActualWidth - this.Width) / 2;
             this.Top = point.Y + (element.ActualHeight - this.Height) / 2;
             if (element.Parent(out Window parentWindow))
@@ -154,6 +159,8 @@ namespace Paway.WPF
         }
         private void PrevoewClose()
         {
+            //父窗体 Closing 与轮询任务的 finally 都会走到这里，已关闭再 Close 会抛 InvalidOperationException
+            if (this.iClosed) return;
             this.UnhookParent();
             this.Close();
         }
@@ -176,9 +183,19 @@ namespace Paway.WPF
         private void ParentWindow_LocationChanged(object sender, EventArgs e)
         {
             if (parentElement == null) return;
-            var point = parentElement.PointToScreen(new Point(0, 0));
+            var point = ScreenToDip(parentElement, parentElement.PointToScreen(new Point(0, 0)));
             this.Left = point.X + (parentElement.ActualWidth - this.Width) / 2;
             this.Top = point.Y + (parentElement.ActualHeight - this.Height) / 2;
+        }
+        /// <summary>
+        /// 屏幕坐标由设备像素换算为 DIP
+        /// <para>PointToScreen 返回的是设备像素，直接赋给 Window.Left/Top(DIP) 在高 DPI 下提示框会偏移</para>
+        /// </summary>
+        private static Point ScreenToDip(Visual visual, Point point)
+        {
+            var source = PresentationSource.FromVisual(visual);
+            if (source?.CompositionTarget != null) return source.CompositionTarget.TransformFromDevice.Transform(point);
+            return point;
         }
     }
 }

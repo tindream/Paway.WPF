@@ -60,7 +60,7 @@ namespace Paway.Test
         }
         private void AutoUpdate()
         {
-            if (Config.Admin.Version >= 0) return;
+            if (Config.Admin.Version >= 1) return;
             Service.ExecuteTransaction(cmd =>
             {
                 if (Config.Admin.Version == 0)

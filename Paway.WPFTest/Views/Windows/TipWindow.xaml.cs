@@ -26,6 +26,10 @@ namespace Paway.Test
     public partial class TipWindow : WindowEXT
     {
         private bool iLoad;
+        /// <summary>
+        /// 自动隐藏循环的退出标记
+        /// </summary>
+        private volatile bool iAutoHide = true;
         //private bool iClose;
         public TipWindow()
         {
@@ -56,6 +60,21 @@ namespace Paway.Test
             ViewModelLocator.Default.TipWindow.IAll = false;
             //e.Cancel = !iClose;
             base.OnClosing(e);
+        }
+        /// <summary>
+        /// 关闭时退订：主窗体生命周期远长于悬浮窗，不退订会让已关闭窗体被主窗体长期持有
+        /// </summary>
+        protected override void OnClosed(EventArgs e)
+        {
+            iAutoHide = false;
+            if (PConfig.Window != null)
+            {
+                PConfig.Window.LocationChanged -= Window_LocationChanged;
+                PConfig.Window.SizeChanged -= Window_LocationChanged;
+                PConfig.Window.StateChanged -= Window_LocationChanged;
+            }
+            WeakReferenceMessenger.Default.UnregisterAll(this);
+            base.OnClosed(e);
         }
         protected override void OnRender(DrawingContext drawingContext)
         {
@@ -113,7 +132,8 @@ namespace Paway.Test
             Task.Run(async () =>
             {
                 var iShow = true;
-                while (!Config.IClose)
+                //原循环只判断 Config.IClose：悬浮窗关闭后循环仍在跑，且一直持有已关闭窗口的引用
+                while (!Config.IClose && iAutoHide)
                 {
                     IntPtr current = NativeMethods.GetForegroundWindow();
                     var iCurrent = current == handle || current == Config.Handle || current == taskHandle;

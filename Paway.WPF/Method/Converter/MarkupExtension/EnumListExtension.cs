@@ -47,11 +47,16 @@ namespace Paway.WPF
         /// </summary>
         public override object ProvideValue(IServiceProvider serviceProvider)
         {
-            var list = Type.GetFields(PConfig.FlagsEnum).ToList();
-            if (Count == 0 || Count > list.Count - Start) Count = list.Count - Start;
-            if (Count < 0) Count += list.Count - Start;
             var result = new List<string>();
-            for (int i = Start; i < Start + Count; i++)
+            //未指定 Type 时原实现直接 NRE（无法定位 XAML 行）；Start 越界（负数或大于字段数）会越界取下标
+            if (Type == null) return result;
+            var list = Type.GetFields(PConfig.FlagsEnum).ToList();
+            var start = Start;
+            if (start < 0) start = 0;
+            if (start > list.Count) start = list.Count;
+            if (Count == 0 || Count > list.Count - start) Count = list.Count - start;
+            if (Count < 0) Count += list.Count - start;
+            for (int i = start; i < start + Count; i++)
             {
                 result.Add(list[i].Description());
             }

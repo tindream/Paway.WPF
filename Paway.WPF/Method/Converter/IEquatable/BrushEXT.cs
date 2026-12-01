@@ -191,7 +191,8 @@ namespace Paway.WPF
         public bool Equals(BrushEXT other)
         {
             if (other is null) return false;//x.Equals(null) 会选中强类型重载，原实现直接 NRE
-            return Normal.Result.Equals(other.Normal.Result) && Mouse.Equals(other.Mouse) && Pressed.Equals(other.Pressed) && Alpha.Equals(other.Alpha);
+            //Normal/Mouse/Pressed 均可被赋为 null（构造函数允许传入 null 的 value），下方 GetHashCode 已做 null 保护，Equals 也必须一致
+            return object.Equals(Normal?.Result, other.Normal?.Result) && object.Equals(Mouse, other.Mouse) && object.Equals(Pressed, other.Pressed) && Alpha == other.Alpha;
         }
         /// <summary>
         /// 与非泛型调用保持一致

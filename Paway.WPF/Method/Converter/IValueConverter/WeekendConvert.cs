@@ -18,8 +18,8 @@ namespace Paway.WPF
     {
         public object Convert(object values, Type targetType, object parameter, CultureInfo culture)
         {
-            var calendarDayButton = (CalendarDayButton)values;
-            if (calendarDayButton.DataContext is DateTime dateTime)
+            //源值可能为 null/UnsetValue（容器复用到非日历单元格），硬转换会抛 InvalidCastException
+            if (values is CalendarDayButton calendarDayButton && calendarDayButton.DataContext is DateTime dateTime)
             {
                 if (!calendarDayButton.IsMouseOver && !calendarDayButton.IsSelected && !calendarDayButton.IsBlackedOut && (dateTime.DayOfWeek == DayOfWeek.Saturday || dateTime.DayOfWeek == DayOfWeek.Sunday))
                     return PConfig.Error.ToBrush();

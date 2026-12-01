@@ -133,7 +133,7 @@ namespace Paway.Test
                     }
                     break;
                 case "关于":
-                    var version = $"V{Assembly.GetEntryAssembly().GetName().Version}";
+                    var version = $"V{Method.Version()}";
                     Method.Hit(Config.Window, version);
                     WeakReferenceMessenger.Default.Send(new StatuMessage(version, true));
                     break;
@@ -151,13 +151,15 @@ namespace Paway.Test
                 case "悬浮窗":
                     if (tipWindow == null)
                     {
-                        tipWindow = new TipWindow();
-                        tipWindow.Show();
+                        var window = new TipWindow();
+                        //用户点右上角关闭后原字段仍指向已关闭窗体，下次点击只会 Close 一个已关闭窗口，要点两次才能重新显示
+                        window.Closed += (s, e) => { if (object.ReferenceEquals(tipWindow, window)) tipWindow = null; };
+                        tipWindow = window;
+                        window.Show();
                     }
                     else
                     {
                         tipWindow.Close();
-                        tipWindow = null;
                     }
                     break;
                 case "选择颜色":

@@ -66,12 +66,17 @@ namespace Paway.WPF
             if (this.normalHeight == 0) this.normalHeight = this.Height;
             Size size = new Size(base.ActualWidth, base.ActualHeight);
             //Maximum == Minimum 或 TickFrequency <= 0 时下面会除零得到 NaN/∞，绘制出非法坐标
+            //NaN 与任何数比较都为 false，会漏过下面的 range 判断，需单独拦
             var range = this.Maximum - this.Minimum;
-            if (range <= 0 || this.TickFrequency <= 0) return;
-            int tickCount = (int)(range / this.TickFrequency);
-            if (range % this.TickFrequency > 0) tickCount++;
+            if (double.IsNaN(range) || range <= 0 || this.TickFrequency <= 0) return;
             var horizontal = size.Width > size.Height;
             var length = horizontal ? size.Width : size.Height;
+            //刻度数上界改由控件像素长度决定，不再用固定阈值：
+            //range/TickFrequency 超出 int 范围时 (int) 转型得到 int.MinValue，随后 new double[tickCount + 1] 抛 OverflowException；
+            //而比例合法但远超像素数时，逐格描线只是在同一像素上反复画同一条线，效果等同一条实心色带
+            var ratio = range / this.TickFrequency;
+            var dense = double.IsNaN(ratio) || ratio >= Math.Max(length, 1);
+            var tickCount = dense ? 0 : (int)Math.Ceiling(ratio);
 
             // Calculate tick's setting 
             var tickFrequencySize = length * this.TickFrequency / range;
@@ -82,6 +87,14 @@ namespace Paway.WPF
             //Fill 为 null 时 new Pen 会抛异常
             var pen = new Pen(this.Fill ?? Brushes.Transparent, 1);
             if (pen.CanFreeze) pen.Freeze();
+
+            //刻度间距不足 1 像素：一次画成实心色带，既不按 tickCount 建数组，也不逐格抛 TrackValueChanged
+            if (dense)
+            {
+                if (horizontal) dc.DrawRectangle(pen.Brush, null, new Rect(0, showTrackTextLength, length, this.normalHeight));
+                else dc.DrawRectangle(pen.Brush, null, new Rect(showTrackTextLength, 0, this.normalWidth, length));
+                return;
+            }
 
             //每个刻度值只计算一次：原实现测量与绘制两轮循环各抛一遍 TrackValueChanged，产生 2N 次路由事件
             var values = new double[tickCount + 1];

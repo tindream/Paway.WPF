@@ -15,7 +15,9 @@ namespace Paway.WPF
         public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
         {
             if (ReferenceEquals(value, DependencyProperty.UnsetValue)) return DependencyProperty.UnsetValue;
-            return string.Format(culture, (string)parameter, value);
+            //未设置 ConverterParameter 时 (string)parameter 为 null，string.Format 会抛 ArgumentNullException
+            if (!(parameter is string format)) return value;
+            return string.Format(culture, format, value);
         }
         public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
         {

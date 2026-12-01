@@ -58,6 +58,8 @@ namespace Paway.WPF
         /// </summary>
         private static void Calc(RangeBase owner, Point start, Point endPoint)
         {
+            //未布局/被折叠时 ActualWidth 为 0，percent 变成 ∞ 或 NaN，会写出 NaN 的 Value
+            if (owner.ActualWidth <= 0) return;
             var x = Math.Pow(endPoint.X - start.X, 2.0);
             if (endPoint.X < start.X) x *= -1;
             var y = Math.Pow(endPoint.Y - start.Y, 2.0);
@@ -68,8 +70,12 @@ namespace Paway.WPF
             if ((Keyboard.Modifiers & ModifierKeys.Shift) == ModifierKeys.Shift) percent /= 3;
             else if ((Keyboard.Modifiers & ModifierKeys.Control) == ModifierKeys.Control) percent *= 3;
             var temp = owner.Value + (owner.Maximum - owner.Minimum) * percent;
-            var count = (temp / owner.SmallChange).ToInt();
-            temp = (count * owner.SmallChange).Clear();
+            //SmallChange 为 0 时 (temp/0) 溢出、(count*0) 恒为 0，会把值错误地归零
+            if (owner.SmallChange > 0)
+            {
+                var count = (temp / owner.SmallChange).ToInt();
+                temp = (count * owner.SmallChange).Clear();
+            }
             if (temp > owner.Maximum) temp = owner.Maximum;
             else if (temp < owner.Minimum) temp = owner.Minimum;
             if (owner.Value != temp) owner.Value = temp;

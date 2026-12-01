@@ -151,8 +151,12 @@ namespace Paway.WPF
                 if ((Keyboard.Modifiers & ModifierKeys.Shift) == ModifierKeys.Shift) interval /= 3;
                 else if ((Keyboard.Modifiers & ModifierKeys.Control) == ModifierKeys.Control) interval *= 3;
                 var temp = this.Value + interval;
-                var count = (temp / this.SmallChange).ToInt();
-                temp = (count * this.SmallChange).Clear();
+                //SmallChange 为 0 时 (temp/0) 溢出、(count*0) 恒为 0，会把值错误地归零
+                if (this.SmallChange > 0)
+                {
+                    var count = (temp / this.SmallChange).ToInt();
+                    temp = (count * this.SmallChange).Clear();
+                }
                 if (temp > this.Maximum) temp = this.Maximum;
                 else if (temp < this.Minimum) temp = this.Minimum;
                 if (this.Value != temp) this.Value = temp;

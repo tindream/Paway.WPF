@@ -351,6 +351,7 @@ namespace Paway.WPF
             base.OnApplyTemplate();
             if (this.Child(out TickBarEXT tickBar, "TopTick"))
             {
+                tickBar.TrackValueChanged -= TickBar_TrackValue;
                 tickBar.TrackValueChanged += TickBar_TrackValue;
             }
         }

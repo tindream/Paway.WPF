@@ -70,7 +70,8 @@ namespace Paway.WPF
         public bool Equals(ImageSourceEXT other)
         {
             if (other is null) return false;//x.Equals(null) 会选中强类型重载，原实现直接 NRE
-            return Normal.Equals(other.Normal) && Mouse.Equals(other.Mouse) && Pressed.Equals(other.Pressed);
+            //三个字段都可能为 null（默认构造函数/资源加载失败），GetHashCode 已按 null 处理，此处也需一致
+            return object.Equals(Normal, other.Normal) && object.Equals(Mouse, other.Mouse) && object.Equals(Pressed, other.Pressed);
         }
         /// <summary>
         /// 与非泛型调用保持一致

@@ -519,9 +519,12 @@ namespace Paway.WPF
                     }
                     break;
                 case ItemWidthType.CustomRow:
-                    if (Row < 1) Row = 1;
-                    var columnCount = Items.Count / Row;
-                    if (Items.Count % Row > 0) columnCount++;
+                    //原实现直接写 Row 属性，会再次触发 OnSizeTypeChanged → 重入 ResetItemWidth（整树重算两次）；改用局部值
+                    var row = Row < 1 ? 1 : Row;
+                    //Items 为空时 columnCount 为 0，下面 actualWidth/columnCount 得到 ∞ 再强转 int 为非法值
+                    if (Items.Count == 0) break;
+                    var columnCount = Items.Count / row;
+                    if (Items.Count % row > 0) columnCount++;
                     var width = (int)(actualWidth / columnCount);
                     if (actualWidth % columnCount > 0) width++;
                     var count = columnCount - (columnCount * width - actualWidth);

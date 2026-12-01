@@ -18,7 +18,9 @@ namespace Paway.WPF
         /// </summary>
         public object Convert(object[] value, Type targetType, object parameter, CultureInfo culture)
         {
-            if (value[0] == null) return null;
+            //MultiBinding 的 Bindings 少于2个或绑定未就绪时数组会偏短，原实现直接越界
+            if (value == null || value.Length < 2) return null;
+            if (value[0] == null || value[0] == DependencyProperty.UnsetValue) return null;
             if (value[1] is DataGridCell gridCell)
             {
                 if (gridCell.Content is TextBlock textBlock)

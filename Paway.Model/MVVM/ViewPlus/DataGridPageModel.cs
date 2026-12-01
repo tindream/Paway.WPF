@@ -165,7 +165,8 @@ namespace Paway.Model
         {
             this.BeginInvoke(() =>
             {
-                if (IPage)
+                //IPagedCollectionView 约定 PageSize=0 表示不分页，原写法会除零
+                if (IPage && PagedList.PageSize > 0)
                 {
                     PagedList.MoveToPage(index / PagedList.PageSize);
                     index %= PagedList.PageSize;
@@ -283,7 +284,15 @@ namespace Paway.Model
                 PMethod.ProgressAsync(PMethod.Window(DataGrid), () =>
                 {
                     Init(Find());
-                    action?.Invoke();
+                    //ProgressAsync 的 action 运行在 Task.Run 线程，而回调是给宿主更新界面用的，必须切回 UI 线程
+                    //（原先 ParentDataGridBasePageModel 只能在回调里自己再套一层 Invoke 兜底）
+                    //异常需要在 UI 线程捕获后重新抛出，才能走 ProgressAsync 的 error 回调，而不是被 Invoke 静默吞掉
+                    if (action != null)
+                    {
+                        Exception error = null;
+                        this.Invoke(action, ex => error = ex);
+                        if (error != null) throw error;
+                    }
                 }, null, ex =>
                 {
                     WeakReferenceMessenger.Default.Send(new StatuMessage(ex));

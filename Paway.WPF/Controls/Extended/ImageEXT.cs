@@ -398,7 +398,8 @@ namespace Paway.WPF
         }
         private void OnSourceChanged(object sender, EventArgs e)
         {
-            this.bitmapSource = this.Source.ToSource();
+            //Source 允许被清空(null)，ToSource 扩展内部直接解引用，会 NRE
+            this.bitmapSource = this.Source?.ToSource();
             if (this.image != null) this.Init();
         }
         /// <summary>
@@ -807,7 +808,8 @@ namespace Paway.WPF
             {
                 var exist = true;
                 result.X = (point.X - imagePoint.X) * bitmapSource.PixelWidth / imageSize.Width;
-                result.Y = (point.Y - imagePoint.Y) * bitmapSource.PixelWidth / imageSize.Width;
+                //原实现 Y 也按 PixelWidth/imageSize.Width 换算，宽高比不为 1 时取色坐标错位
+                result.Y = (point.Y - imagePoint.Y) * bitmapSource.PixelHeight / imageSize.Height;
                 if (result.X < 0)
                 {
                     result.X = 0;
@@ -841,7 +843,8 @@ namespace Paway.WPF
             if (bitmapSource != null)
             {
                 temp.X = point.X * imageSize.Width / bitmapSource.PixelWidth + imagePoint.X;
-                temp.Y = point.Y * imageSize.Width / bitmapSource.PixelWidth + imagePoint.Y;
+                //原实现 Y 也按 imageSize.Width/PixelWidth 换算，宽高比不为 1 时坐标错位
+                temp.Y = point.Y * imageSize.Height / bitmapSource.PixelHeight + imagePoint.Y;
             }
             return temp;
         }

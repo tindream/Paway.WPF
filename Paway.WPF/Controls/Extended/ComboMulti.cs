@@ -71,17 +71,19 @@ namespace Paway.WPF
         }
         private void ListBoxH_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
+            if (_ListBoxV == null) return;
             foreach (var item in e.RemovedItems)
             {
                 if (item is IComboBoxItem multi)
                 {
-                    for (int i = 0; i < _ListBoxV.SelectedItems.Count; i++)
+                    //原实现在 for 中正向 Remove，索引前移会跳过紧跟其后的一项；改为倒序删除
+                    for (int i = _ListBoxV.SelectedItems.Count - 1; i >= 0; i--)
                     {
                         if (_ListBoxV.SelectedItems[i] is IComboBoxItem temp)
                         {
                             if (temp.Id == multi.Id)
                             {
-                                _ListBoxV.SelectedItems.Remove(_ListBoxV.SelectedItems[i]);
+                                _ListBoxV.SelectedItems.RemoveAt(i);
                             }
                         }
                     }

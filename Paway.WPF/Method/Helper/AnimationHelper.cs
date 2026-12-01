@@ -97,29 +97,9 @@ namespace Paway.WPF
                 case TransitionType.ToRight:
                 case TransitionType.ToTop:
                 case TransitionType.ToBottom:
-                    var translateTransform = new TranslateTransform();
-                    if (element.RenderTransform != null)
-                    {
-                        if (element.RenderTransform.GetType() == typeof(TransformGroup))
-                        {
-                            ((TransformGroup)element.RenderTransform).Children.Add(translateTransform);
-                        }
-                        else if (element.RenderTransform.GetType() == typeof(TranslateTransform))
-                        {
-                            var group = new TransformGroup();
-                            group.Children.Add(element.RenderTransform);
-                            group.Children.Add(translateTransform);
-                            element.RenderTransform = group;
-                        }
-                        else
-                        {
-                            element.RenderTransform = translateTransform;
-                        }
-                    }
-                    else
-                    {
-                        element.RenderTransform = translateTransform;
-                    }
+                    //原实现每次都新建变换并追加到 TransformGroup.Children：
+                    //同一元素（如 TransitionControl 的 ContentPresenter）反复切换时子项无限增长，渲染越来越慢
+                    var translateTransform = GetAnimationTransform<TranslateTransform>(element, TranslateAnimationProperty);
                     switch (type)
                     {
                         case TransitionType.Left:
@@ -153,29 +133,8 @@ namespace Paway.WPF
                 #region ScaleTransform 缩放
                 case TransitionType.ScanX:
                 case TransitionType.ScanY:
-                    var scaleTransform = new ScaleTransform();
-                    if (element.RenderTransform != null)
-                    {
-                        if (element.RenderTransform.GetType() == typeof(TransformGroup))
-                        {
-                            ((TransformGroup)element.RenderTransform).Children.Add(scaleTransform);
-                        }
-                        else if (element.RenderTransform.GetType() == typeof(ScaleTransform))
-                        {
-                            var group = new TransformGroup();
-                            group.Children.Add(element.RenderTransform);
-                            group.Children.Add(scaleTransform);
-                            element.RenderTransform = group;
-                        }
-                        else
-                        {
-                            element.RenderTransform = scaleTransform;
-                        }
-                    }
-                    else
-                    {
-                        element.RenderTransform = scaleTransform;
-                    }
+                    //同 TranslateTransform：复用一个变换，避免 TransformGroup 子项随动画次数增长
+                    var scaleTransform = GetAnimationTransform<ScaleTransform>(element, ScaleAnimationProperty);
                     switch (type)
                     {
                         case TransitionType.ScanX:
@@ -190,34 +149,59 @@ namespace Paway.WPF
                 #endregion
                 #region RotateTransform 旋转
                 case TransitionType.Rotate:
-                    var rotateTransform = new RotateTransform();
-                    if (element.RenderTransform != null)
-                    {
-                        if (element.RenderTransform.GetType() == typeof(TransformGroup))
-                        {
-                            ((TransformGroup)element.RenderTransform).Children.Add(rotateTransform);
-                        }
-                        else if (element.RenderTransform.GetType() == typeof(RotateTransform))
-                        {
-                            var group = new TransformGroup();
-                            group.Children.Add(element.RenderTransform);
-                            group.Children.Add(rotateTransform);
-                            element.RenderTransform = group;
-                        }
-                        else
-                        {
-                            element.RenderTransform = rotateTransform;
-                        }
-                    }
-                    else
-                    {
-                        element.RenderTransform = rotateTransform;
-                    }
+                    //同 TranslateTransform：复用一个旋转，避免 TransformGroup 子项随动画次数增长
+                    var rotateTransform = GetAnimationTransform<RotateTransform>(element, RotateAnimationProperty);
                     Start(rotateTransform, element, RotateTransform.AngleProperty, fromValue ?? 0, toValue, time, completed);
                     break;
 
                     #endregion
             }
+        }
+        /// <summary>
+        /// 元素上复用的平移变换
+        /// </summary>
+        private static readonly DependencyProperty TranslateAnimationProperty =
+            DependencyProperty.RegisterAttached("TranslateAnimation", typeof(TranslateTransform), typeof(AnimationHelper));
+        /// <summary>
+        /// 元素上复用的缩放变换
+        /// </summary>
+        private static readonly DependencyProperty ScaleAnimationProperty =
+            DependencyProperty.RegisterAttached("ScaleAnimation", typeof(ScaleTransform), typeof(AnimationHelper));
+        /// <summary>
+        /// 元素上复用的旋转变换
+        /// </summary>
+        private static readonly DependencyProperty RotateAnimationProperty =
+            DependencyProperty.RegisterAttached("RotateAnimation", typeof(RotateTransform), typeof(AnimationHelper));
+        /// <summary>
+        /// 取得(必要时创建)本类挂在元素上的指定类型变换
+        /// <para>已存在且仍挂在 RenderTransform 上则复用，否则新建并挂接</para>
+        /// </summary>
+        private static T GetAnimationTransform<T>(FrameworkElement element, DependencyProperty property) where T : Transform, new()
+        {
+            if (element.GetValue(property) is T cache)
+            {
+                if (ReferenceEquals(element.RenderTransform, cache)) return cache;
+                if (element.RenderTransform is TransformGroup cacheGroup && cacheGroup.Children.Contains(cache)) return cache;
+            }
+            var transform = new T();
+            element.SetValue(property, transform);
+            if (element.RenderTransform is TransformGroup group)
+            {
+                group.Children.Add(transform);
+            }
+            else if (element.RenderTransform != null && element.RenderTransform.GetType() == typeof(T))
+            {
+                var newGroup = new TransformGroup();
+                newGroup.Children.Add(element.RenderTransform);
+                newGroup.Children.Add(transform);
+                element.RenderTransform = newGroup;
+            }
+            else
+            {
+                //与原有实现一致：已有的非同类变换会被覆盖(原实现直接替换成新变换)
+                element.RenderTransform = transform;
+            }
+            return transform;
         }
         /// <summary>
         /// 直接启动二维动画
