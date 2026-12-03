@@ -31,7 +31,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<PackageReference Include="Paway.Utils" Version="2.8.2" />
+		<PackageReference Include="Paway.Utils" Version="2.8.3" />
 		<ProjectReference Include="..\Paway.WPF\Paway.WPF.csproj" />
 		<PackageReference Include="Paway.Runtime.Plot" Version="1.0.6" />
 		<PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
