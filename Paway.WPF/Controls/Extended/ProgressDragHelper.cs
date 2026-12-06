@@ -20,6 +20,10 @@ namespace Paway.WPF
         {
             if (canDrag && e.ButtonState == MouseButtonState.Pressed && e.ClickCount == 1)
             {
+                //动画进行中时 Value 由动画时钟驱动，拖动写入的本地值会被压制（要等动画跑完才响应）；
+                //按下瞬间取消动画并保留显示值，让拖动从当前位置即时接管，
+                //过期动画的完成回调由 RangeValueAnimator 的代次令牌丢弃，不会把拖动结果改回旧目标
+                RangeValueAnimator.Cancel(owner);
                 if (owner.Parent(out Window window)) window.Cursor = Cursors.Hand;
                 startPoint = e.GetPosition(owner);
                 //尝试将鼠标强制捕获到控件

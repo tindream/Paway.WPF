@@ -90,14 +90,14 @@ namespace Paway.WPF
         {
             if (obj is ProgressBarBase bar)
             {
-                var animTime = PMethod.AnimTime((double)e.NewValue - bar.Value) * 1.5;
-                var animValue = new DoubleAnimation((double)e.NewValue, new Duration(TimeSpan.FromMilliseconds(animTime)))
-                {
-                    //AccelerationRatio = 0,
-                    //DecelerationRatio = 1,
-                    EasingFunction = new CubicEase() { EasingMode = EasingMode.EaseOut },
-                };
-                bar.BeginAnimation(ProgressBarBase.ValueProperty, animValue);
+                var target = (double)e.NewValue;
+                //回调触发时 Value 仍是动画前的值，可作为过渡起点（原写法用它算差值，逻辑正确）
+                var fromValue = bar.Value;
+                //原实现用 HoldEnd 动画直接写 Value：动画结束后时钟永久压制该属性，
+                //之后外部给 Value 赋值（如进度回调直接推进度）全部无效，进度条停在旧值。
+                //过渡与释放逻辑统一在 RangeValueAnimator（撤时钟 + SetCurrentValue，保绑定）
+                var animTime = PMethod.AnimTime(target - fromValue) * 1.5;
+                RangeValueAnimator.Animate(bar, fromValue, target, animTime);
             }
         }
 

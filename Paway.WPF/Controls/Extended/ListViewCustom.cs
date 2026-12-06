@@ -86,6 +86,8 @@ namespace Paway.WPF
         {
             if (d is ListViewCustom listView)
             {
+                //ItemBackground 允许显式设置为 null(样式里 {x:Null} 清空)，原先直接取 .Mouse 会 NRE
+                if (listView.ItemBackground == null) return;
                 Color? mouseColor = null, pressedColor = null;
                 if (listView.ItemBackground.Mouse is SolidColorBrush mouse && mouse.Color != PConfig.Color.ToAlpha(PConfig.Alpha - PConfig.Interval))
                 {

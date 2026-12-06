@@ -269,14 +269,15 @@ namespace Paway.WPF
         {
             if (obj is SliderEXT slider)
             {
-                var animTime = PMethod.AnimTime((double)e.NewValue - slider.Value) * 1.5;
-                var animValue = new DoubleAnimation((double)e.NewValue, new Duration(TimeSpan.FromMilliseconds(animTime)))
-                {
-                    //AccelerationRatio = 0,
-                    //DecelerationRatio = 1,
-                    EasingFunction = new CubicEase() { EasingMode = EasingMode.EaseOut },
-                };
-                slider.BeginAnimation(SliderEXT.ValueProperty, animValue);
+                var target = (double)e.NewValue;
+                //回调触发时 Value 已经是新值，原写法 (NewValue - Value) 恒为 0，动画时长永远是 375ms
+                var fromValue = slider.Value;
+                //原实现用 HoldEnd 动画直接写 Value：动画结束后时钟一直压制该属性，
+                //之后用户拖动滑块、绑定赋值全部无效。
+                //这里不再写本地值（Value=target 会顶掉 TwoWay/OneWay 绑定，实测绑定被移除），
+                //过渡与释放逻辑统一在 RangeValueAnimator（撤时钟 + SetCurrentValue，保绑定）
+                var animTime = PMethod.AnimTime(target - fromValue) * 1.5;
+                RangeValueAnimator.Animate(slider, fromValue, target, animTime);
             }
         }
 
@@ -369,6 +370,10 @@ namespace Paway.WPF
         /// </summary>
         protected override void OnPreviewMouseLeftButtonDown(MouseButtonEventArgs e)
         {
+            //动画进行中按下时先撤掉动画并保留当前显示值：否则拖动被动画时钟压制，
+            //且动画完成时会把值改成动画目标，覆盖这次的拖动结果。
+            //过期动画的完成回调由 RangeValueAnimator 的代次令牌丢弃
+            RangeValueAnimator.Cancel(this);
             base.OnPreviewMouseLeftButtonDown(e);
             var value = OnToolTipValueChanged(e.RoutedEvent);
             if (this.AutoToolTipPlacement == AutoToolTipPlacement.None) return;

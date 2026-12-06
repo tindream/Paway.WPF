@@ -22,6 +22,11 @@ namespace Paway.Model
     /// </summary>
     public abstract class DataGridPageModel<T> : OperateItemModel where T : class, IOperateOnceInfo, ICompare<T>, new()
     {
+        /// <summary>
+        /// 刷新进行中标记
+        /// </summary>
+        private int refreshing;
+
         #region 属性
         /// <summary>
         /// 数据处理接口
@@ -281,22 +286,32 @@ namespace Paway.Model
         {
             this.BeginInvoke(() =>
             {
-                PMethod.ProgressAsync(PMethod.Window(DataGrid), () =>
+                //刷新跑在后台线程，进度遮罩只挡鼠标：F5 快捷键(ButtonEXT.ShortKey)在加载期间仍会再次触发，
+                //两次 Init(Find()) 并发改写 List/Cache 与界面列表，后完成的覆盖先完成的，还会叠出两个遮罩
+                if (Interlocked.CompareExchange(ref this.refreshing, 1, 0) != 0) return;
+                try
                 {
-                    Init(Find());
-                    //ProgressAsync 的 action 运行在 Task.Run 线程，而回调是给宿主更新界面用的，必须切回 UI 线程
-                    //（原先 ParentDataGridBasePageModel 只能在回调里自己再套一层 Invoke 兜底）
-                    //异常需要在 UI 线程捕获后重新抛出，才能走 ProgressAsync 的 error 回调，而不是被 Invoke 静默吞掉
-                    if (action != null)
+                    PMethod.ProgressAsync(PMethod.Window(DataGrid), () =>
                     {
-                        Exception error = null;
-                        this.Invoke(action, ex => error = ex);
-                        if (error != null) throw error;
-                    }
-                }, null, ex =>
+                        Init(Find());
+                        //ProgressAsync 的 action 运行在 Task.Run 线程，而回调是给宿主更新界面用的，必须切回 UI 线程
+                        //（原先 ParentDataGridBasePageModel 只能在回调里自己再套一层 Invoke 兜底）
+                        //异常需要在 UI 线程捕获后重新抛出，才能走 ProgressAsync 的 error 回调，而不是被 Invoke 静默吞掉
+                        if (action != null)
+                        {
+                            Exception error = null;
+                            this.Invoke(action, ex => error = ex);
+                            if (error != null) throw error;
+                        }
+                    }, null, ex => WeakReferenceMessenger.Default.Send(new StatuMessage(ex)),
+                    () => Interlocked.Exchange(ref this.refreshing, 0));
+                }
+                catch
                 {
-                    WeakReferenceMessenger.Default.Send(new StatuMessage(ex));
-                });
+                    //同步抛错（如取不到窗口）时没人会去释放锁，这里补上再抛
+                    Interlocked.Exchange(ref this.refreshing, 0);
+                    throw;
+                }
             });
         }
         /// <summary>
@@ -471,7 +486,7 @@ namespace Paway.Model
             this.sqlFilter = sqlFilter;
             this.IPage = iPage;
             this.DataGrid = dataGrid;
-            this.Init(list, list.Count > 0);
+            this.Init(list, list?.Count > 0);
             if (this.List.Count == 0) this.Refresh();
         }
 

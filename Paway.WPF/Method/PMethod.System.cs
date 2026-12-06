@@ -317,11 +317,18 @@ namespace Paway.WPF
             // 如果控件尺寸为0，则无法截图
             if (actualHeight <= 0 || actualWidth <= 0) return null;
 
+            //高 DPI 下按 96 DPI 渲染只会得到 DIP 尺寸的图，小于窗体物理像素，保存或被放大后发虚
+            var dpi = VisualTreeHelper.GetDpi(framework);
+            var pixelWidth = (int)(actualWidth * dpi.DpiScaleX);
+            var pixelHeight = (int)(actualHeight * dpi.DpiScaleY);
+            //宽高不足 1 像素时 RenderTargetBitmap 抛 ArgumentException
+            if (pixelWidth < 1 || pixelHeight < 1) return null;
+
             // 创建 RenderTargetBitmap
             var renderTargetBitmap = new RenderTargetBitmap(
-                (int)actualWidth,
-                (int)actualHeight,
-                96, 96, PixelFormats.Pbgra32);
+                pixelWidth,
+                pixelHeight,
+                dpi.PixelsPerInchX, dpi.PixelsPerInchY, PixelFormats.Pbgra32);
 
             // 渲染控件到 bitmap
             renderTargetBitmap.Render(framework);
@@ -496,24 +503,33 @@ namespace Paway.WPF
         /// </summary>
         public static void Show(DependencyObject parent, string msg, LevelType level = LevelType.Info)
         {
-            if (!Parent(parent, out Window window)) return;
-            Invoke(obj =>
+            //Parent 要遍历可视树，必须在 UI 线程上执行；
+            //原实现在调用线程直接取父窗体，后台线程（async 命令、ProgressAsync 的异常提示）调用会抛“调用线程无法访问此对象”
+            Invoke(() =>
             {
-                switch (level)
-                {
-                    default:
-                    case LevelType.Info:
-                        MessageBox.Show(window, obj, window.Title, MessageBoxButton.OK, MessageBoxImage.Information);
-                        break;
-                    case LevelType.Warn:
-                        MessageBox.Show(window, obj, window.Title, MessageBoxButton.OK, MessageBoxImage.Warning);
-                        break;
-                    case LevelType.Error:
-                    case LevelType.Fatal:
-                        MessageBox.Show(window, obj, window.Title, MessageBoxButton.OK, MessageBoxImage.Error);
-                        break;
-                }
-            }, msg);
+                if (!Parent(parent, out Window window)) return;
+                ShowMessage(window, msg, level);
+            });
+        }
+        /// <summary>
+        /// 弹出系统消息框（需在 UI 线程调用）
+        /// </summary>
+        private static void ShowMessage(Window window, string msg, LevelType level)
+        {
+            switch (level)
+            {
+                default:
+                case LevelType.Info:
+                    MessageBox.Show(window, msg, window.Title, MessageBoxButton.OK, MessageBoxImage.Information);
+                    break;
+                case LevelType.Warn:
+                    MessageBox.Show(window, msg, window.Title, MessageBoxButton.OK, MessageBoxImage.Warning);
+                    break;
+                case LevelType.Error:
+                case LevelType.Fatal:
+                    MessageBox.Show(window, msg, window.Title, MessageBoxButton.OK, MessageBoxImage.Error);
+                    break;
+            }
         }
         /// <summary>
         /// Window系统消息框
@@ -521,24 +537,12 @@ namespace Paway.WPF
         /// </summary>
         public static void ShowBeginInvoke(DependencyObject parent, string msg, LevelType level = LevelType.Info)
         {
-            if (!Parent(parent, out Window window)) return;
-            BeginInvoke(obj =>
+            //同 Show：父窗体查找必须回到 UI 线程
+            BeginInvoke(() =>
             {
-                switch (level)
-                {
-                    default:
-                    case LevelType.Info:
-                        MessageBox.Show(window, obj, window.Title, MessageBoxButton.OK, MessageBoxImage.Information);
-                        break;
-                    case LevelType.Warn:
-                        MessageBox.Show(window, obj, window.Title, MessageBoxButton.OK, MessageBoxImage.Warning);
-                        break;
-                    case LevelType.Error:
-                    case LevelType.Fatal:
-                        MessageBox.Show(window, obj, window.Title, MessageBoxButton.OK, MessageBoxImage.Error);
-                        break;
-                }
-            }, msg);
+                if (!Parent(parent, out Window window)) return;
+                ShowMessage(window, msg, level);
+            });
         }
         /// <summary>
         /// Window系统消息框
@@ -546,11 +550,11 @@ namespace Paway.WPF
         /// </summary>
         public static bool Ask(DependencyObject parent, string msg)
         {
-            if (Parent(parent, out Window window))
+            return Invoke<bool>(() =>
             {
+                if (!Parent(parent, out Window window)) return false;
                 return MessageBox.Show(window, msg, window.Title, MessageBoxButton.OKCancel, MessageBoxImage.Question) == MessageBoxResult.OK;
-            }
-            return false;
+            });
         }
         /// <summary>
         /// Window系统消息框
@@ -558,11 +562,11 @@ namespace Paway.WPF
         /// </summary>
         public static bool AskYN(DependencyObject parent, string msg, MessageBoxResult defaultResult = MessageBoxResult.Yes)
         {
-            if (Parent(parent, out Window window))
+            return Invoke<bool>(() =>
             {
+                if (!Parent(parent, out Window window)) return false;
                 return MessageBox.Show(window, msg, window.Title, MessageBoxButton.YesNo, MessageBoxImage.Question, defaultResult) == MessageBoxResult.Yes;
-            }
-            return false;
+            });
         }
         /// <summary>
         /// Window系统消息框
@@ -573,8 +577,9 @@ namespace Paway.WPF
         /// </summary>
         public static bool? AskYNC(DependencyObject parent, string msg, MessageBoxResult defaultResult = MessageBoxResult.Yes)
         {
-            if (Parent(parent, out Window window))
+            return Invoke<bool?>(() =>
             {
+                if (!Parent(parent, out Window window)) return null;
                 var result = MessageBox.Show(window, msg, window.Title, MessageBoxButton.YesNoCancel, MessageBoxImage.Question, defaultResult);
                 switch (result)
                 {
@@ -583,8 +588,7 @@ namespace Paway.WPF
                     default:
                     case MessageBoxResult.Cancel: return null;
                 }
-            }
-            return null;
+            });
         }
         /// <summary>
         /// 返回控件的顶层Window

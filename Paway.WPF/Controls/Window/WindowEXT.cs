@@ -179,7 +179,9 @@ namespace Paway.WPF
             }
             this.FixWindowChrome();
             IntPtr handle = this.Handle();
-            HwndSource.FromHwnd(handle).AddHook(WndProc);
+            //HwndSource.FromHwnd 在句柄尚未建立/已销毁时会返回 null，直接 AddHook 会 NRE
+            var source = HwndSource.FromHwnd(handle);
+            if (source != null) source.AddHook(WndProc);
         }
         /// <summary>
         /// 修正 WindowChrome 占用的非客户区
@@ -241,7 +243,17 @@ namespace Paway.WPF
             {
                 if (this.DataContext is IWindowModel windowModel)
                 {
-                    this.DialogResult = windowModel.OnCommit(this);
+                    var result = windowModel.OnCommit(this);
+                    //DialogResult 只能在 ShowDialog 打开的窗体上赋值，普通窗体赋值会抛 InvalidOperationException
+                    //（实测："只能在创建 Window 并且作为对话框显示之后才能设置 DialogResult"）；
+                    //主窗体普遍使用 BaseWindowModel，Ctrl+Enter 会直接崩，非模态时只执行提交逻辑
+                    try
+                    {
+                        this.DialogResult = result;
+                    }
+                    catch (InvalidOperationException)
+                    {
+                    }
                     e.Handled = true;
                 }
             }

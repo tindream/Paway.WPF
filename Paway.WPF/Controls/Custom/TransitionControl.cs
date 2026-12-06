@@ -181,6 +181,8 @@ namespace Paway.WPF
             {
                 CurrentContentPresentationSite.Content = newContent;
                 PreviousContentPresentationSite.Content = oldContent;
+                //内容代次：一次换内容算一代，用于丢弃上一代动画迟到的完成通知
+                _contentVersion++;
                 // 等待一帧后再执行动画
                 void handler(object s, EventArgs e)
                 {
@@ -222,12 +224,20 @@ namespace Paway.WPF
         }
         /// <summary>
         /// Handles the Completed event of the transition storyboard.
+        /// <para>同一代内容只通知一次：Left/Right/Top/Bottom 会同时跑移入与淡入两个动画，
+        /// 切换 TransitionType 时 Refresh() 还会把 Content 先置空再赋值，一次内容变更会启动多次过渡</para>
         /// </summary>
-        private void OnTransitionCompleted()
+        private void OnTransitionCompleted(int version)
         {
+            //上一代内容的动画迟到完成：内容已经换了，不能再清掉新内容
+            if (version != _contentVersion) return;
+            if (_completedVersion == version) return;
+            _completedVersion = version;
             AbortTransition();
             TransitionCompleted?.Invoke(this, new RoutedEventArgs());
         }
+        private int _contentVersion;
+        private int _completedVersion = -1;
         /// <summary>
         /// Gets or sets the storyboard that is used to transition old and new content.
         /// </summary>
@@ -235,6 +245,8 @@ namespace Paway.WPF
         {
             //XAML 里先设 TransitionType 时模板还没应用，Current 为 null，Width/Height 分支读 ActualWidth 会 NRE
             if (CurrentContentPresentationSite == null) return;
+            //本轮动画对应的内容代次，动画完成时据此判断是否已被新内容取代
+            var version = _contentVersion;
             if (PreviousContentPresentationSite != null) PreviousContentPresentationSite.RenderTransform = null;
             switch (TransitionType)
             {
@@ -267,7 +279,7 @@ namespace Paway.WPF
                 case TransitionType.Right:
                 case TransitionType.Top:
                 case TransitionType.Bottom:
-                    AnimationHelper.Start(CurrentContentPresentationSite, TransitionType, Value, Time, OnTransitionCompleted);
+                    AnimationHelper.Start(CurrentContentPresentationSite, TransitionType, Value, Time, () => OnTransitionCompleted(version));
                     break;
                 case TransitionType.Width:
                     AnimationHelper.Start(CurrentContentPresentationSite, TransitionType.Width, CurrentContentPresentationSite.ActualWidth, 0, Time);
@@ -283,10 +295,13 @@ namespace Paway.WPF
             switch (TransitionType)
             {
                 case TransitionType.None:
+                    //None 不播动画就等不到 Storyboard 的 Completed，
+                    //上一页内容会一直留在 PreviousContentPresentationSite 里与新内容重叠
+                    OnTransitionCompleted(version);
                     break;
                 default:
                     AnimationHelper.Start(PreviousContentPresentationSite, TransitionType.FadeOut, Value, Time);
-                    AnimationHelper.Start(CurrentContentPresentationSite, TransitionType.FadeIn, Value, Time, OnTransitionCompleted);
+                    AnimationHelper.Start(CurrentContentPresentationSite, TransitionType.FadeIn, Value, Time, () => OnTransitionCompleted(version));
                     break;
             }
         }

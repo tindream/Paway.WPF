@@ -26,9 +26,9 @@
                 <Badge Name="badge" IsWaving="True" HorizontalAlignment="Right" Text="1" Background="{StaticResource Error}" Height="20" Margin="-6" VerticalAlignment="Top"/>
             </Grid>
 
-            <ButtonEXT Content="Success"  Type="Success"/>
-            <ButtonEXT Content="Error"  IsLight="True" ShortKey="D" ShortcutKey="E" Click="ButtonEXT_Click"  />
-            <ButtonEXT Content="Error"  Type="Error"/>
+            <ButtonEXT Content="Success"  Type="Success" Click="ButtonSuccess_Click"/>
+            <ButtonEXT Content="Error"  IsLight="True" ShortKey="D" ShortcutKey="E" Click="ButtonError_Click"   />
+            <ButtonEXT Content="Error"  Type="Error" Click="ButtonError_Click"/>
             
         </StackPanel>
     </Border>

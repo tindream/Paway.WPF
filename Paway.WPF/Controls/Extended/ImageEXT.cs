@@ -399,8 +399,15 @@ namespace Paway.WPF
         private void OnSourceChanged(object sender, EventArgs e)
         {
             //Source 允许被清空(null)，ToSource 扩展内部直接解引用，会 NRE
-            this.bitmapSource = this.Source?.ToSource();
-            if (this.image != null) this.Init();
+            var source = this.Source?.ToSource();
+            //原实现只替换 bitmapSource 不重算显示区域：换成尺寸/宽高比不同的图片后
+            //imageSize 与 imageRatio 仍是旧图的，缩放比例与最小尺寸钳制全部错位
+            var changed = this.bitmapSource == null || source == null
+                || source.PixelWidth != this.bitmapSource.PixelWidth
+                || source.PixelHeight != this.bitmapSource.PixelHeight;
+            this.bitmapSource = source;
+            if (changed) this.Reset();
+            else if (this.image != null) this.Init();
         }
         /// <summary>
         /// 设置文件路径时自动加载图像
@@ -434,6 +441,8 @@ namespace Paway.WPF
         {
             base.OnApplyTemplate();
             image = Template.FindName("image", this) as Image;
+            //Source 早于模板赋值时 LoadImage 因 image 为 null 直接返回，模板到位后不会自动补上
+            this.Init();
         }
 
         #region 响应鼠标事件
@@ -509,18 +518,23 @@ namespace Paway.WPF
         protected override void OnMouseWheel(MouseWheelEventArgs e)
         {
             base.OnMouseWheel(e);
-            if (bitmapSource != null && IZoom)
+            //imageSize 在首次布局前为 0：下面要拿它做除数，会得到 NaN 并写进 imagePoint
+            if (bitmapSource != null && IZoom && imageSize.Width > 0 && imageSize.Height > 0)
             {
                 zoomPoint = e.GetPosition(this);
                 zoomRatioX = (zoomPoint.X - imagePoint.X) * 1.0 / imageSize.Width;
                 zoomRatioY = (zoomPoint.Y - imagePoint.Y) * 1.0 / imageSize.Height;
-                if (imageSize.Width / bitmapSource.PixelWidth >= 4)
+                //image 在模板应用前为 null，SetBitmapScalingMode 传 null 会抛 ArgumentNullException
+                if (this.image != null)
                 {
-                    RenderOptions.SetBitmapScalingMode(this.image, BitmapScalingMode.NearestNeighbor);
-                }
-                else
-                {
-                    RenderOptions.SetBitmapScalingMode(this.image, BitmapScalingMode.HighQuality);
+                    if (imageSize.Width / bitmapSource.PixelWidth >= 4)
+                    {
+                        RenderOptions.SetBitmapScalingMode(this.image, BitmapScalingMode.NearestNeighbor);
+                    }
+                    else
+                    {
+                        RenderOptions.SetBitmapScalingMode(this.image, BitmapScalingMode.HighQuality);
+                    }
                 }
                 Zoom(e.Delta / 120);
             }
@@ -536,6 +550,16 @@ namespace Paway.WPF
                 iMoving = false;
                 ReleaseMouseCapture();
             }
+        }
+        /// <summary>
+        /// 鼠标捕获被动丢失(Alt+Tab、弹出对话框等)时停止拖动
+        /// <para>原先只靠 PreviewMouseUp 复位 iMoving：捕获丢失后该事件不再送达，
+        /// 松开按键回来一晃鼠标图片仍会继续平移</para>
+        /// </summary>
+        protected override void OnLostMouseCapture(MouseEventArgs e)
+        {
+            base.OnLostMouseCapture(e);
+            iMoving = false;
         }
         /// <summary>
         /// 按键按下开始移动
@@ -804,7 +828,8 @@ namespace Paway.WPF
         public bool GetPoint(Point point, out Point result)
         {
             result = new Point(0, 0);
-            if (bitmapSource != null)
+            //imageSize 为 0(首次布局前)时下面除法得 NaN，返回的坐标无法使用
+            if (bitmapSource != null && imageSize.Width > 0 && imageSize.Height > 0)
             {
                 var exist = true;
                 result.X = (point.X - imagePoint.X) * bitmapSource.PixelWidth / imageSize.Width;
@@ -840,7 +865,8 @@ namespace Paway.WPF
         public Point ParsePoint(Point point)
         {
             var temp = new Point(0, 0);
-            if (bitmapSource != null)
+            //imageSize 为 0 时换算结果为 NaN，调用方拿去设置界面坐标会抛异常
+            if (bitmapSource != null && imageSize.Width > 0 && imageSize.Height > 0)
             {
                 temp.X = point.X * imageSize.Width / bitmapSource.PixelWidth + imagePoint.X;
                 //原实现 Y 也按 imageSize.Width/PixelWidth 换算，宽高比不为 1 时坐标错位
@@ -860,7 +886,9 @@ namespace Paway.WPF
         /// <summary>
         /// 点击按钮
         /// </summary>
-        public ICommand ButtonClickCommand => new RelayCommand<string>(str =>
+        public ICommand ButtonClickCommand => this.buttonClickCommand ?? (this.buttonClickCommand = new RelayCommand<string>(this.ButtonClick));
+        private ICommand buttonClickCommand;
+        private void ButtonClick(string str)
         {
             switch (str)
             {
@@ -875,12 +903,20 @@ namespace Paway.WPF
                     {
                         if (PMethod.SaveFile(out string file, "另存为", "Jpeg|*.jpg|Png|*.png"))
                         {
-                            bitmapSource.Save(file);
+                            try
+                            {
+                                this.bitmapSource.Save(file);
+                            }
+                            catch (Exception ex)
+                            {
+                                //目标文件被占用、目录无权限等都会抛 IOException，不能让 UI 线程崩掉
+                                PMethod.Show(this, $"保存失败：{ex.Message}", LevelType.Error);
+                            }
                         }
                     }
                     break;
             }
-        });
+        }
 
         #endregion
     }

@@ -70,9 +70,13 @@ namespace Paway.Test
         {
             storyboard.Stop(this);
         }
-        private void ButtonEXT_Click(object sender, RoutedEventArgs e)
+        private void ButtonError_Click(object sender, RoutedEventArgs e)
         {
-            Method.Hit(this, "Hello");
+            Method.Notice(this, "Error", hitAction: obj => { });
+        }
+        private void ButtonSuccess_Click(object sender, RoutedEventArgs e)
+        {
+            Method.Notice(this, "Success", hitAction: obj => { });
         }
     }
 }

@@ -376,6 +376,9 @@ namespace Paway.WPF
             {
                 this.type = base.ItemsSource.GetType().GenericType();
             }
+            //ItemsSource 可以是 DataView、ArrayList 等非泛型集合，GenericType() 返回 null，
+            //原先直接 type.Properties() 会抛 NullReferenceException
+            if (this.type == null) return;
             var columns = new List<DataGridColumn>();
             var properties = this.type.Properties();
             foreach (var property in properties)
@@ -741,6 +744,12 @@ namespace Paway.WPF
                 var source = CollectionViewSource.GetDefaultView(this.ItemsSource);
                 if (source is ListCollectionView list)
                 {
+                    //type 仅由 LoadColumns 赋值，非泛型数据源时为 null，后面 type.GenericList() 会 NRE
+                    if (this.type == null)
+                    {
+                        base.OnDrop(e);
+                        return;
+                    }
                     var fromInfo = fromItem.Item;
                     if (fromInfo == null)
                     {

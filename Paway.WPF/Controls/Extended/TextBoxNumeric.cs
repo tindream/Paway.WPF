@@ -291,8 +291,9 @@ namespace Paway.WPF
                 value = Value;
             }
             value += interval;
-            if (!MinValue.Equals(double.NaN) && value < MinValue) value = MinValue;
-            else if (!MaxValue.Equals(double.NaN) && value > MaxValue) value = MaxValue;
+            //原写法 MinValue.Equals(double.NaN)：NaN.Equals(NaN) 恰好为 true，靠这个反直觉的语义才碰巧正确
+            if (!double.IsNaN(MinValue) && value < MinValue) value = MinValue;
+            else if (!double.IsNaN(MaxValue) && value > MaxValue) value = MaxValue;
             this.Value = value;
             this.Text = value.Rounds(Decimal, Decimal);
             this.Select(this.Text.Length, 0);
@@ -318,9 +319,12 @@ namespace Paway.WPF
             {
                 case Key.Up:
                     AddValue(Interval);
+                    //不标记已处理时按键会继续冒泡：放在列表/滚动区域里会同时切换选中项或滚动，数值与位置一起跳
+                    e.Handled = true;
                     break;
                 case Key.Down:
                     AddValue(-Interval);
+                    e.Handled = true;
                     break;
             }
             base.OnPreviewKeyDown(e);

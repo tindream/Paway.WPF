@@ -203,7 +203,6 @@ namespace Paway.WPF
             var imagePoint = new Point();
             adorner.Loaded += (sender, e) =>
             {
-                var a = adorner.GetCanvas().ActualHeight;
                 imagePoint.X = canvas.ActualWidth / 2 - element.ActualWidth / 2;
                 imagePoint.Y = canvas.ActualHeight / 2 - element.ActualHeight / 2;
                 Canvas.SetLeft(element, imagePoint.X);
@@ -233,16 +232,20 @@ namespace Paway.WPF
             {
                 if (iMoving)
                 {
+                    //Width/Height 未显式指定时为 NaN，用 NaN 做边界比较恒为 false，
+                    //夹取失效后会把 NaN 写进 Canvas.Left/Top，控件直接从画板上消失
+                    var elementWidth = double.IsNaN(element.Width) ? element.ActualWidth : element.Width;
+                    var elementHeight = double.IsNaN(element.Height) ? element.ActualHeight : element.Height;
                     var point = e.GetPosition(canvas);
                     var x = imagePoint.X + point.X - moveStart.X;
                     {
                         if (x > canvas.ActualWidth) x = canvas.ActualWidth;
-                        if (x < -element.Width) x = -element.Width;
+                        if (x < -elementWidth) x = -elementWidth;
                     }
                     var y = imagePoint.Y + point.Y - moveStart.Y;
                     {
                         if (y > canvas.ActualHeight) y = canvas.ActualHeight;
-                        if (y < -element.Height) y = -element.Height;
+                        if (y < -elementHeight) y = -elementHeight;
                     }
                     imagePoint.X = x;
                     imagePoint.Y = y;
@@ -300,13 +303,10 @@ namespace Paway.WPF
                         block.Click += (sender, e) =>
                         {
                             hitAction.Invoke(tag);
-                            AnimationHelper.Start(border, TransitionType.ToRight, completed: () =>
-                            {
-                                if (border.Tag is Storyboard storyboard1)
-                                {
-                                    storyboard1.Remove(border);
-                                }
-                            });
+                            //原实现只做退场动画：列表项与装饰器都留在原地，
+                            //常驻消息（time<0）点掉后仍占着一份高度，之后每条新消息都会按它往上偏移，
+                            //并且这个装饰器连同消息内容一直被静态列表与装饰层持有
+                            NoticeClose(border);
                         };
                         border.Child = block;
                     }
@@ -398,31 +398,50 @@ namespace Paway.WPF
         /// </summary>
         public static bool NoticeClear(object tag, Action completed = null)
         {
-            lock (adornerNoticeLock)
+            //锁内只取快照：下面的关闭流程要切到 UI 线程做退场动画，
+            //若持锁同步 Invoke，而 UI 线程正卡在 Notice 的 yFunc（同样取这把锁），双方互等即死锁
+            List<AdornerNoticeInfo> list;
+            lock (adornerNoticeLock) list = adornerNoticeList.FindAll(c => c.Tag != null && c.Tag.Equals(tag));
+            for (var i = 0; i < list.Count; i++)
             {
-                var list = adornerNoticeList.FindAll(c => c.Tag != null && c.Tag.Equals(tag));
-                for (var i = 0; i < list.Count; i++)
-                {
-                    NoticeClear(list[i], i == list.Count - 1 ? completed : null);
-                }
-                return list.Count > 0;
+                NoticeClear(list[i], i == list.Count - 1 ? completed : null);
             }
+            return list.Count > 0;
+        }
+        /// <summary>
+        /// 点击关闭：按控件找到堆叠记录，走统一关闭流程
+        /// </summary>
+        private static void NoticeClose(Border border)
+        {
+            AdornerNoticeInfo info;
+            lock (adornerNoticeLock) info = adornerNoticeList.Find(c => c.Border == border);
+            if (info != null)
+            {
+                NoticeClear(info, null);
+                return;
+            }
+            //尚未测量完就点击（还没进列表），只做退场动画，交给主 Storyboard 的完成回调收尾
+            AnimationHelper.Start(border, TransitionType.ToRight);
         }
         private static void NoticeClear(AdornerNoticeInfo adornerNotice, Action completed)
         {
-            //原实现在调用线程直接 BeginAnimation，后台线程调用 NoticeClear 会跨线程访问 UI 抛异常；
-            //这里用 BeginInvoke 而非 Invoke，避免持 adornerNoticeLock 的调用线程与 UI 线程互相等待
-            Invoke(() => AnimationHelper.Start(adornerNotice.Border, TransitionType.ToRight, completed: () =>
+            var border = adornerNotice.Border;
+            if (border == null) return;
+            Action action = () => AnimationHelper.Start(border, TransitionType.ToRight, completed: () =>
             {
-                if (adornerNotice.Border.Tag is Storyboard storyboard1)
+                if (border.Tag is Storyboard storyboard1)
                 {
-                    storyboard1.Remove(adornerNotice.Border);
+                    storyboard1.Remove(border);
                 }
                 //原实现只做退场动画：列表项与装饰器都留在原地，
                 //常驻消息（time<0）走不到自动完成分支，会永久占用静态列表并影响后续消息的堆叠位置
                 NoticeRemove(adornerNotice);
                 completed?.Invoke();
-            }));
+            });
+            //原实现在调用线程直接 BeginAnimation，后台线程调用 NoticeClear 会跨线程访问 UI 抛异常；
+            //这里不再走同步 Invoke（与 yFunc 争同一把锁会互等），已在 UI 线程就直接执行，否则排队
+            if (border.CheckAccess()) action();
+            else BeginInvoke(action);
         }
         /// <summary>
         /// 从通知列表与装饰层移除
@@ -877,6 +896,7 @@ namespace Paway.WPF
             {
                 var ex = invokeError ?? (Exception)new WarningException("Decorator not found on control");
                 InvokeError(error, ex);
+                completed?.Invoke();
                 //保证契约：任何情况下都不返回 null Task
                 return Task.FromException(ex);
             }

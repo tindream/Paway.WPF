@@ -1192,8 +1192,8 @@ namespace Paway.WPF
             {
                 if (e.NewValue is IEnumerable enumerable)
                 {
-                    IEnumerable<object> genericEnumerable = enumerable.Cast<object>();
-                    pager.ItemCount = genericEnumerable.Count();
+                    //Cast<object>().Count() 会把整个集合走一遍（每项还要装箱），能拿到 ICollection.Count 时不必枚举
+                    pager.ItemCount = enumerable is ICollection collection ? collection.Count : enumerable.Cast<object>().Count();
                     pager.PageCount = 1;
                     pager.PageIndex = pager.PageSize == 0 ? -1 : 0;
                 }
@@ -1351,7 +1351,9 @@ namespace Paway.WPF
             if (this.PagedSource != null)
             {
                 int oldPageIndex = this.PagedSource.PageIndex;
-                if (oldPageIndex != this.PageIndex + 1)
+                //原实现写作 oldPageIndex != this.PageIndex + 1（上一页写作 -1），与"是否已在末页"无关，
+                //判断恒成立；按与首页/末页一致的方式判断边界，末页（或首页）时不再发起无意义的分页
+                if (this.PageCount > 0 && oldPageIndex < this.PageCount - 1)
                 {
                     this.PageMoveHandler(oldPageIndex, -1, this.PagedSource.MoveToNextPage);
                 }
@@ -1368,7 +1370,8 @@ namespace Paway.WPF
             if (this.PagedSource != null)
             {
                 int oldPageIndex = this.PagedSource.PageIndex;
-                if (oldPageIndex != this.PageIndex - 1)
+                //同下一页：原条件 oldPageIndex != this.PageIndex - 1 与首页边界无关，恒成立
+                if (oldPageIndex > 0)
                 {
                     this.PageMoveHandler(oldPageIndex, -1, this.PagedSource.MoveToPreviousPage);
                 }
@@ -1562,7 +1565,11 @@ namespace Paway.WPF
             if (this.PagedSource != null)
             {
                 ToggleButton button = sender as ToggleButton;
+                if (this._numericButtonPanel == null || button == null) return;
                 int uiIndex = this._numericButtonPanel.Children.IndexOf(button);
+                //按钮已不在面板里（模板重应用/面板重建时迟到的 Checked）时 IndexOf 返回 -1，
+                //原实现会算出一个负数页码交给 MoveToPage
+                if (uiIndex < 0) return;
                 int pageIndex = this.GetButtonStartIndex() + uiIndex - 1;
 
                 this.PageMoveHandler(this.PageIndex, pageIndex, null);

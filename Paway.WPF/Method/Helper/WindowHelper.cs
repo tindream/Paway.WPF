@@ -27,7 +27,8 @@ namespace Paway.WPF
         public static void Hit(this string msg, FrameworkElement parent, LevelType level = LevelType.Info, int timeout = 3, double fontSize = 15)
         {
             // 判断当前是否在 UI 线程上
-            if (Application.Current.Dispatcher.CheckAccess()) MessageWindow.Hit(parent, msg, level, timeout, fontSize);
+            // Application.Current 在关机/非 WPF 宿主（单元测试、后台服务）里为 null，原实现直接解引用会 NRE
+            if (Application.Current != null && Application.Current.Dispatcher.CheckAccess()) MessageWindow.Hit(parent, msg, level, timeout, fontSize);
             else PMethod.Invoke(() => MessageWindow.Hit(parent, msg, level, timeout, fontSize));
         }
 

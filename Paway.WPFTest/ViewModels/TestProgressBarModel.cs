@@ -29,6 +29,11 @@ namespace Paway.Test
             get { return _value; }
             set { _value = value; OnPropertyChanged(); }
         }
+        public string SValue
+        {
+            get { return _value.ToString(); }
+            set { Value = value.ToDouble(); OnPropertyChanged(); }
+        }
         public TestProgressBarModel() { }
     }
 }

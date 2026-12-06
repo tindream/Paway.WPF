@@ -203,7 +203,12 @@ namespace Paway.WPF
         {
             foreach (var item in list)
             {
-                if (item.IsGroup) GetCheckedItems(item.Children, checkList, isChecked);
+                if (item == null) continue;
+                //Children 可被自定义实现置为 null，原先分组项直接取 Children 会 NRE
+                if (item.IsGroup)
+                {
+                    if (item.Children != null) GetCheckedItems(item.Children, checkList, isChecked);
+                }
                 else if (isChecked == null || item.IsChecked == isChecked) checkList.Add(item);
             }
         }
@@ -265,7 +270,7 @@ namespace Paway.WPF
                     return;
                 }
                 _lastMouseDown = e.GetPosition(this);
-                IsGroup = list.Any(c => c.IsGroup);
+                IsGroup = list.Any(c => c != null && c.IsGroup);
                 if (scrollViewer != null)
                 {
                     //原先把两个 double 拼成字符串做比较，鼠标移动每帧都产生临时字符串；直接存数值零分配
@@ -372,9 +377,13 @@ namespace Paway.WPF
             if (result != null) return result.Value;
             if (toItem == null) return IsGroup && !fromItem.IsGroup;
             if (fromItem.IsGroup == toItem.IsGroup && fromItem.Id == toItem.Id) return true;
-            foreach (var item in fromItem.Children)
+            //Children 是公开可设属性，自定义实现可能为 null（叶子项不建集合）
+            if (fromItem.Children != null)
             {
-                if (IsFilter(item, toItem, type, routed)) return true;
+                foreach (var item in fromItem.Children)
+                {
+                    if (item != null && IsFilter(item, toItem, type, routed)) return true;
+                }
             }
             return false;
         }
@@ -424,6 +433,17 @@ namespace Paway.WPF
                         //目标项不在根集合（数据源与可视树不同步）时 IndexOf 返回 -1，Insert 会抛 ArgumentOutOfRangeException
                         if (index < 0) index = list.Count;
                         list.Insert(index, fromItem);
+                        OnDragCompleted(fromItem, toItem, e.RoutedEvent);
+                    }
+                    else if (this.ItemsSource is ObservableCollection<ITreeViewItem> rootList)
+                    {
+                        //根级存在分组时，把项(不管是否分组)拖到根级叶子项上：
+                        //上方三个分支都不成立，而第 391 行已经从原位置 Remove，项会直接丢失
+                        var index = fromItem.IsGroup
+                            ? rootList.ToList().FindLastIndex(c => c.IsGroup) + 1
+                            : rootList.IndexOf(toItem);
+                        if (index < 0 || index > rootList.Count) index = rootList.Count;
+                        rootList.Insert(index, fromItem);
                         OnDragCompleted(fromItem, toItem, e.RoutedEvent);
                     }
                 }
@@ -520,7 +540,7 @@ namespace Paway.WPF
                     }
                     return true;
                 }
-                else if (item.Children.Count > 0)
+                else if (item.Children != null && item.Children.Count > 0)
                 {
                     var oldExpanded = treeItem.IsExpanded;
                     if (iSelected)

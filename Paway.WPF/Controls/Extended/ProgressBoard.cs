@@ -38,14 +38,14 @@ namespace Paway.WPF
         {
             if (obj is ProgressBoard board)
             {
-                var animTime = PMethod.AnimTime((double)e.NewValue - board.Value) * 1.5;
-                var animValue = new DoubleAnimation((double)e.NewValue, new Duration(TimeSpan.FromMilliseconds(animTime)))
-                {
-                    //AccelerationRatio = 0,
-                    //DecelerationRatio = 1,
-                    EasingFunction = new CubicEase() { EasingMode = EasingMode.EaseOut },
-                };
-                board.BeginAnimation(ProgressBoard.ValueProperty, animValue);
+                var target = (double)e.NewValue;
+                //回调触发时 Value 仍是动画前的值，可作为过渡起点
+                var fromValue = board.Value;
+                //原实现用 HoldEnd 动画直接写 Value：动画结束后时钟永久压制该属性，
+                //之后拖动仪表盘、滚轮改值写入的 Value 全部无效（实测动画后设值 10，读回仍是 80）。
+                //过渡与释放逻辑统一在 RangeValueAnimator（撤时钟 + SetCurrentValue，保绑定）
+                var animTime = PMethod.AnimTime(target - fromValue) * 1.5;
+                RangeValueAnimator.Animate(board, fromValue, target, animTime);
             }
         }
 
