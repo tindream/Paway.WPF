@@ -9,9 +9,9 @@
 		<requireLicenseAcceptance>false</requireLicenseAcceptance>
 		<license type="expression">MIT</license>
 		<projectUrl>https://github.com/tindream/Paway.WPF.git</projectUrl>
-		<description>WPF Extent</description>
+		<description>WPF扩展控件、动态主题、装饰器、虚拟键盘</description>
 		<copyright>Copyright 2020-2026</copyright>
-		<tags>WPF Extension Adorner Animation Helper</tags>
+		<tags>WPF Extension,Theme,Adorner,Keyboard</tags>
 		<dependencies>
 			<group targetFramework="net462">
 				<dependency id="Paway.Helper" version="2.8.2" />

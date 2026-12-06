@@ -22,6 +22,13 @@ namespace Paway.WPF
     {
         #region 转换
         /// <summary>
+        /// 立即将图片uri完全读入内存，并释放文件句柄(不占用文件)
+        /// </summary>
+        public static BitmapSource ToSource(this Uri uri)
+        {
+            return BitmapFrame.Create(uri, BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
+        }
+        /// <summary>
         /// 文件转图片资源(不占用文件)
         /// </summary>
         public static BitmapSource ToSource(this string fileName)

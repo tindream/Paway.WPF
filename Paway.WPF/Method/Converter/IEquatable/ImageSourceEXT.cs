@@ -47,12 +47,12 @@ namespace Paway.WPF
         /// </summary>
         public ImageSourceEXT(string normal, string mouse = null, string pressed = null)
         {
-            if (normal != null) Normal = new BitmapImage(new Uri(normal));
+            if (normal != null) Normal = new Uri(normal).ToSource();
 
-            if (mouse != null) Mouse = new BitmapImage(new Uri(mouse));
+            if (mouse != null) Mouse = new Uri(mouse).ToSource();
             else Mouse = Normal;
 
-            if (pressed != null) Pressed = new BitmapImage(new Uri(pressed));
+            if (pressed != null) Pressed = new Uri(pressed).ToSource();
             else Pressed = Mouse;
         }
         /// <summary>

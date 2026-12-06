@@ -82,9 +82,9 @@ namespace Paway.WPF
         /// </summary>
         public static string ToText(this Uri uri)
         {
-            var info = Application.GetResourceStream(uri);
-            if (info?.Stream == null) return null;
-            using (var reader = new StreamReader(info.Stream, Encoding.UTF8))
+            var resource = Application.GetResourceStream(uri);
+            if (resource?.Stream == null) return null;
+            using (var reader = new StreamReader(resource.Stream, Encoding.UTF8))
             {
                 var txt = reader.ReadToEnd();
                 return txt;
@@ -95,9 +95,9 @@ namespace Paway.WPF
         /// </summary>
         public static byte[] ToBuffer(this Uri uri)
         {
-            var info = Application.GetResourceStream(uri);
-            if (info?.Stream == null) return null;
-            using (var stream = info.Stream)
+            var resource = Application.GetResourceStream(uri);
+            if (resource?.Stream == null) return null;
+            using (var stream = resource.Stream)
             {
                 //Stream.Read 不保证一次读满（跨程序集资源/NETModule 流会分块返回），
                 //原实现按 Length 分配后单次 Read，分块时尾部补零导致数据损坏；用 CopyTo 循环读取
@@ -107,6 +107,18 @@ namespace Paway.WPF
                     stream.CopyTo(memory);
                     return memory.ToArray();
                 }
+            }
+        }
+        /// <summary>
+        /// 从Resource文件读取Icon
+        /// </summary>
+        public static System.Drawing.Icon ToIcon(this Uri uri)
+        {
+            var resource = Application.GetResourceStream(uri);
+            if (resource?.Stream == null) return null;
+            using (var stream = resource.Stream)
+            {
+                return new System.Drawing.Icon(stream, new System.Drawing.Size(64, 64));
             }
         }
 

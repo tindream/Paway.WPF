@@ -9,7 +9,7 @@
 		<requireLicenseAcceptance>false</requireLicenseAcceptance>
 		<license type="expression">MIT</license>
 		<projectUrl>https://github.com/tindream/Paway.WPF.git</projectUrl>
-		<description>WPF Model</description>
+		<description>WPF数据模型</description>
 		<copyright>Copyright 2020-2026</copyright>
 		<tags>WPF Model</tags>
 		<dependencies>

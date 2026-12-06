@@ -7,7 +7,7 @@
 		<GenerateDocumentationFile>True</GenerateDocumentationFile>
 		<!--不自动生成程序集信息(版本号)-->
 		<GenerateAssemblyInfo>false</GenerateAssemblyInfo>
-		<Tags>WPF Extension Adorner Animation Helper</Tags>
+		<Tags>WPF Extension,Theme,Adorner,Keyboard</Tags>
 		<AssemblyName>Paway.WPF</AssemblyName>
 		<RootNamespace>Paway.WPF</RootNamespace>
 		<PlatformTarget>AnyCPU</PlatformTarget>
