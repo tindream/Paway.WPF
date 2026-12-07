@@ -10,57 +10,83 @@
       UseLayoutRounding="True"
       d:DesignHeight="450" d:DesignWidth="600"
       Title="TestAnimation">
-    <Border BorderBrush="LightGray" Margin="20">
-        <StackPanel>
-            <!-- 3D旋转卡片 -->
-            <Border Width="200" Height="120" Background="{StaticResource Color}" CornerRadius="10" Margin="20">
-                <Border.Triggers>
-                    <EventTrigger RoutedEvent="Loaded">
-                        <BeginStoryboard>
-                            <Storyboard RepeatBehavior="Forever">
-                                <DoubleAnimation Storyboard.TargetProperty="RenderTransform.Angle" From="0" To="360" Duration="0:0:8"/>
-                            </Storyboard>
-                        </BeginStoryboard>
-                    </EventTrigger>
-                </Border.Triggers>
-                <Border.RenderTransform>
-                    <RotateTransform CenterX="100" CenterY="60"/>
-                </Border.RenderTransform>
-                <TextBlock Text="3D旋转" Foreground="White" FontSize="20" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-            </Border>
+    <Page.Resources>
+        <Storyboard x:Key="RotateStory" RepeatBehavior="Forever">
+            <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(RotateTransform.Angle)"
+                             From="0" To="360" Duration="0:0:8"/>
+        </Storyboard>
+        <Storyboard x:Key="BounceStory">
+            <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)"
+                             From="1" To="0.8" Duration="0:0:0.1"/>
+            <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)"
+                             From="1" To="0.8" Duration="0:0:0.1"/>
+            <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)"
+                             To="1" Duration="0:0:0.4">
+                <DoubleAnimation.EasingFunction>
+                    <BounceEase Bounces="2" Bounciness="3"/>
+                </DoubleAnimation.EasingFunction>
+            </DoubleAnimation>
+            <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)"
+                             To="1" Duration="0:0:0.4">
+                <DoubleAnimation.EasingFunction>
+                    <BounceEase Bounces="2" Bounciness="3"/>
+                </DoubleAnimation.EasingFunction>
+            </DoubleAnimation>
+        </Storyboard>
+    </Page.Resources>
 
-            <!-- 弹跳缩放圆形 -->
-            <Ellipse Width="60" Height="60" Fill="#FF00C853" Margin="20">
-                <Ellipse.Triggers>
-                    <EventTrigger RoutedEvent="MouseDown">
-                        <BeginStoryboard>
-                            <Storyboard>
-                                <!-- 先缩小 -->
-                                <DoubleAnimation Storyboard.TargetProperty="RenderTransform.ScaleX" From="1" To="0.8" Duration="0:0:0.1" />
-                                <DoubleAnimation Storyboard.TargetProperty="RenderTransform.ScaleY" From="1" To="0.8" Duration="0:0:0.1"/>
+    <Border BorderBrush="LightGray" Margin="10" Background="{StaticResource ThemeBackground}">
+        <ScrollViewerEXT VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="10" Width="470" HorizontalAlignment="Left">
 
-                                <!-- 弹弹跳恢复（核心！） -->
-                                <DoubleAnimation Storyboard.TargetProperty="RenderTransform.ScaleX" To="1" Duration="0:0:0.4">
-                                    <DoubleAnimation.EasingFunction>
-                                        <BounceEase Bounces="2" Bounciness="3"/>
-                                    </DoubleAnimation.EasingFunction>
-                                </DoubleAnimation>
+                <TextBlock Opacity="0.65" TextWrapping="Wrap"
+                           Text="AnimationHelper.Start 的过渡类型、Storyboard 循环旋转与 BounceEase 弹跳。"/>
 
-                                <DoubleAnimation Storyboard.TargetProperty="RenderTransform.ScaleY" To="1" Duration="0:0:0.4">
-                                    <DoubleAnimation.EasingFunction>
-                                        <BounceEase Bounces="2" Bounciness="3"/>
-                                    </DoubleAnimation.EasingFunction>
-                                </DoubleAnimation>
+                <TextBlock Margin="0,10,0,4" FontWeight="Bold" Text="1. AnimationHelper 过渡类型（作用于下方方块）"/>
+                <Border Name="target" Width="470" Height="70" CornerRadius="6" Background="{StaticResource ThemeColor}">
+                    <TextBlock Text="动画目标" Foreground="White" FontSize="18"
+                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+                <WrapPanel Margin="0,6,0,0">
+                    <ButtonEXT Content="渐入" Tag="FadeIn" Click="Transition_Click"/>
+                    <ButtonEXT Content="左滑入" Tag="Left" Click="Transition_Click"/>
+                    <ButtonEXT Content="右滑入" Tag="Right" Click="Transition_Click"/>
+                    <ButtonEXT Content="上滑入" Tag="Top" Click="Transition_Click"/>
+                    <ButtonEXT Content="下滑入" Tag="Bottom" Click="Transition_Click"/>
+                    <ButtonEXT Content="滑出左" Tag="ToLeft" Click="Transition_Click"/>
+                    <ButtonEXT Content="扫过X" Tag="ScanX" Click="Transition_Click"/>
+                    <ButtonEXT Content="扫过Y" Tag="ScanY" Click="Transition_Click"/>
+                    <ButtonEXT Content="旋转" Tag="Rotate" Click="Transition_Click"/>
+                    <ButtonEXT Content="透明度" Tag="Opacity" Click="Transition_Click"/>
+                    <ButtonEXT Content="宽度" Tag="Width" Click="Transition_Click"/>
+                </WrapPanel>
+                <TextBlock Name="stateText" Margin="0,4,0,0" Opacity="0.85" FontSize="12" Text="当前动画：无"/>
 
-                            </Storyboard>
-                        </BeginStoryboard>
-                    </EventTrigger>
-                </Ellipse.Triggers>
-                <Ellipse.RenderTransform>
-                    <ScaleTransform CenterX="30" CenterY="30"/>
-                </Ellipse.RenderTransform>
-            </Ellipse>
-            
-        </StackPanel>
+                <TextBlock Margin="0,12,0,4" FontWeight="Bold" Text="2. Storyboard 循环旋转"/>
+                <StackPanel Orientation="Horizontal">
+                    <Border Name="rotateCard" Width="160" Height="90" Background="{StaticResource Success}" CornerRadius="8">
+                        <Border.RenderTransform>
+                            <RotateTransform CenterX="80" CenterY="45"/>
+                        </Border.RenderTransform>
+                        <TextBlock Text="旋转卡片" Foreground="White" FontSize="16"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <StackPanel Margin="16,0,0,0" VerticalAlignment="Center">
+                        <ButtonEXT Content="开始旋转" Click="StartRotate_Click"/>
+                        <ButtonEXT Content="停止旋转" Type="Warn" Click="StopRotate_Click" Margin="0,6,0,0"/>
+                    </StackPanel>
+                </StackPanel>
+
+                <TextBlock Margin="0,12,0,4" FontWeight="Bold" Text="3. BounceEase 弹跳"/>
+                <StackPanel Orientation="Horizontal">
+                    <Ellipse Name="bounce" Width="64" Height="64" Fill="{StaticResource Warn}" HorizontalAlignment="Left">
+                        <Ellipse.RenderTransform>
+                            <ScaleTransform CenterX="32" CenterY="32"/>
+                        </Ellipse.RenderTransform>
+                    </Ellipse>
+                    <ButtonEXT Content="重播（弹跳）" Margin="24,0,0,0" VerticalAlignment="Center" Click="ReplayBounce_Click"/>
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewerEXT>
     </Border>
 </Page>

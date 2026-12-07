@@ -11,12 +11,35 @@
       DataContext="{Binding TestTabControl, Source={StaticResource Locator}}"
       d:DesignHeight="450" d:DesignWidth="600"
       Title="TestTabControl">
-    <Border BorderBrush="LightGray" Margin="20" Background="{StaticResource ThemeBackground}">
-        <TabControlEXT MenuMode="False">
-            <TabItem Cursor="Hand" Header="音乐电台">
-                <TextBlock Text="Hello"/>
-            </TabItem>
-            <TabItem Cursor="Hand" Header="Mv电台"/>
-        </TabControlEXT>
+    <Border BorderBrush="LightGray" Margin="10" Background="{StaticResource ThemeBackground}">
+        <DockPanel Margin="10">
+            <TextBlock DockPanel.Dock="Top" Opacity="0.65" TextWrapping="Wrap"
+                       Text="TabControlEXT：MenuMode 菜单式页签、动态增删页签与当前页索引。"/>
+
+            <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,6,0,0">
+                <ButtonEXT Name="menuBtn" Content="MenuMode：否" Click="ToggleMenu_Click"/>
+                <ButtonEXT Content="添加页签" Type="Success" Click="Add_Click"/>
+                <ButtonEXT Content="移除末页" Type="Warn" Click="Remove_Click"/>
+                <ButtonEXT Content="下一页签" Type="Info" Click="Next_Click"/>
+                <ButtonEXT Content="读取" Click="Read_Click"/>
+            </StackPanel>
+            <TextBlock Name="stateText" DockPanel.Dock="Bottom" Margin="0,4,0,0" Opacity="0.85" FontSize="12"
+                       Text="当前页：1/2　MenuMode：否"/>
+
+            <TabControlEXT Name="tab" MenuMode="False" SelectionChanged="Tab_SelectionChanged">
+                <TabItem Cursor="Hand" Header="音乐电台">
+                    <StackPanel Margin="12">
+                        <TextBlock Text="音乐电台页面内容" FontSize="16"/>
+                        <TextBlock Text="MenuItem 式页签由 MenuMode=True 开启。" Opacity="0.7" Margin="0,6,0,0"/>
+                    </StackPanel>
+                </TabItem>
+                <TabItem Cursor="Hand" Header="Mv 电台">
+                    <StackPanel Margin="12">
+                        <TextBlock Text="Mv 电台页面内容" FontSize="16"/>
+                        <TextBlock Text="页签可动态添加/移除，索引同步显示。" Opacity="0.7" Margin="0,6,0,0"/>
+                    </StackPanel>
+                </TabItem>
+            </TabControlEXT>
+        </DockPanel>
     </Border>
 </Page>

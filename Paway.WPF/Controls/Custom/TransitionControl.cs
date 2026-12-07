@@ -94,7 +94,7 @@ namespace Paway.WPF
         /// <summary>
         /// 过渡动画类型
         /// <para>默认值：FadeIn</para>
-        /// <para>有效值：None, FadeIn, Left, Right, Top, Bottom, Width, Height, ScanX, ScanY</para>
+        /// <para>有效值：None, FadeIn, Left, Right, Top, Bottom, ToLeft, ToRight, ToTop, ToBottom, Width, Height, ScanX, ScanY</para>
         /// </summary>
         [Category("扩展")]
         [Description("过渡动画类型")]
@@ -110,7 +110,7 @@ namespace Paway.WPF
         /// <summary>
         /// 过渡动画类型（不触发动画）
         /// <para>默认值：FadeIn</para>
-        /// <para>有效值：None, FadeIn, Left, Right, Top, Bottom, Width, Height, ScanX, ScanY</para>
+        /// <para>有效值：None, FadeIn, Left, Right, Top, Bottom, ToLeft, ToRight, ToTop, ToBottom, Width, Height, ScanX, ScanY</para>
         /// </summary>
         [Category("扩展")]
         [Description("过渡动画类型（不触发动画）")]
@@ -262,6 +262,19 @@ namespace Paway.WPF
                 case TransitionType.Bottom:
                     AnimationHelper.Start(PreviousContentPresentationSite, TransitionType.ToTop, Value, Time);
                     break;
+                //ToLeft/ToRight/ToTop/ToBottom：旧内容向该方向滑出，新内容从反方向滑入
+                case TransitionType.ToLeft:
+                    AnimationHelper.Start(PreviousContentPresentationSite, TransitionType.ToLeft, Value, Time);
+                    break;
+                case TransitionType.ToRight:
+                    AnimationHelper.Start(PreviousContentPresentationSite, TransitionType.ToRight, Value, Time);
+                    break;
+                case TransitionType.ToTop:
+                    AnimationHelper.Start(PreviousContentPresentationSite, TransitionType.ToTop, Value, Time);
+                    break;
+                case TransitionType.ToBottom:
+                    AnimationHelper.Start(PreviousContentPresentationSite, TransitionType.ToBottom, Value, Time);
+                    break;
                 case TransitionType.Width:
                     AnimationHelper.Start(PreviousContentPresentationSite, TransitionType.Width, Value, Time);
                     break;
@@ -280,6 +293,19 @@ namespace Paway.WPF
                 case TransitionType.Top:
                 case TransitionType.Bottom:
                     AnimationHelper.Start(CurrentContentPresentationSite, TransitionType, Value, Time, () => OnTransitionCompleted(version));
+                    break;
+                case TransitionType.ToLeft:
+                    //旧内容向左滑出，新内容从右侧进入
+                    AnimationHelper.Start(CurrentContentPresentationSite, TransitionType.Right, Value, Time, () => OnTransitionCompleted(version));
+                    break;
+                case TransitionType.ToRight:
+                    AnimationHelper.Start(CurrentContentPresentationSite, TransitionType.Left, Value, Time, () => OnTransitionCompleted(version));
+                    break;
+                case TransitionType.ToTop:
+                    AnimationHelper.Start(CurrentContentPresentationSite, TransitionType.Bottom, Value, Time, () => OnTransitionCompleted(version));
+                    break;
+                case TransitionType.ToBottom:
+                    AnimationHelper.Start(CurrentContentPresentationSite, TransitionType.Top, Value, Time, () => OnTransitionCompleted(version));
                     break;
                 case TransitionType.Width:
                     AnimationHelper.Start(CurrentContentPresentationSite, TransitionType.Width, CurrentContentPresentationSite.ActualWidth, 0, Time);

@@ -265,10 +265,16 @@ namespace Paway.WPF
             get { return (double)GetValue(AnimationValueProperty); }
             set { SetValue(AnimationValueProperty, value); }
         }
+        /// <summary>
+        /// 正在把 Value 同步到 AnimationValue（避免触发反向动画）
+        /// </summary>
+        private bool _syncingAnimationValue;
         private static void OnAnimationValueChanged(DependencyObject obj, DependencyPropertyChangedEventArgs e)
         {
             if (obj is SliderEXT slider)
             {
+                //ValueChanged 把拖动结果同步回 AnimationValue 时不要反过来再启动一次动画
+                if (slider._syncingAnimationValue) return;
                 var target = (double)e.NewValue;
                 //回调触发时 Value 已经是新值，原写法 (NewValue - Value) 恒为 0，动画时长永远是 375ms
                 var fromValue = slider.Value;
@@ -448,6 +454,21 @@ namespace Paway.WPF
         private void SliderEXT_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
         {
             OnToolTipValueChanged(e.RoutedEvent);
+            //动画之外的取值变化（用户拖动、外部直接赋值）必须同步回 AnimationValue：
+            //AnimationValue 是"目标值"，不同步的话它一直停在旧目标上，
+            //外部再次设置同一个目标时依赖属性无变化、动画回调不触发 —— 表现为"动画只有第一次有效"。
+            //动画自身逐帧驱动的 Value 不能回写，否则会把目标值改掉、动画被打断。
+            if (_syncingAnimationValue || RangeValueAnimator.IsAnimating(this)) return;
+            _syncingAnimationValue = true;
+            try
+            {
+                //SetCurrentValue：保留 AnimationValue 上的绑定，同时把新值推给绑定源
+                this.SetCurrentValue(AnimationValueProperty, this.Value);
+            }
+            finally
+            {
+                _syncingAnimationValue = false;
+            }
         }
         private double OnToolTipValueChanged(RoutedEvent routedEvent)
         {

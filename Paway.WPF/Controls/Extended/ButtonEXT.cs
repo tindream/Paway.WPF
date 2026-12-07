@@ -57,7 +57,7 @@ namespace Paway.WPF
         /// </summary>
         public static readonly DependencyProperty ImageStretchProperty =
             DependencyProperty.RegisterAttached(nameof(ImageStretch), typeof(Stretch), typeof(ButtonEXT),
-            new PropertyMetadata(Stretch.None));
+            new PropertyMetadata(Stretch.Uniform));
         /// <summary>
         /// </summary>
         public static readonly DependencyProperty ImageProperty =
@@ -203,7 +203,7 @@ namespace Paway.WPF
         }
         /// <summary>
         /// 背景图片的内容如何拉伸才适合其磁贴
-        /// <para>默认值：None</para>
+        /// <para>默认值：Uniform</para>
         /// </summary>
         [Category("扩展")]
         [Description("背景图片的内容如何拉伸才适合其磁贴")]
@@ -391,21 +391,32 @@ namespace Paway.WPF
         private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
         {
             if (!this.IsLoaded) return;
+            //按住 Alt 时 WPF 不会把字母报在 e.Key 上，而是报 Key.System，真实按键在 e.SystemKey：
+            //原实现直接比较 e.Key，Alt+字母 永远匹配不上（不是被其它应用抢走）
+            var key = e.Key == Key.System ? e.SystemKey : e.Key;
+            if (key == Key.None) return;
+            var modifiers = e.KeyboardDevice.Modifiers;
+            //系统键本身就意味着 Alt 处于按下状态，个别输入法/远程桌面下 Modifiers 可能取不到 Alt
+            if (e.Key == Key.System) modifiers |= ModifierKeys.Alt;
             //原实现只在 Command 非空时响应快捷键：只用 Click 的按钮界面上会显示 "(D)" 提示，但按键毫无反应。
             //这里补上 Click 回退，Command 与 Click 两种用法行为一致（OnClick 内部会触发 Click 事件与操作日志）。
-            if (ShortKey != Key.None && e.Key == ShortKey)
+            if (ShortKey != Key.None && key == ShortKey)
             {
-                if (this.Command != null) Command.Execute(this.CommandParameter);
-                this.OnClick();
+                //短键(独立无控制键)：按住 Ctrl/Alt 时不再顺带触发，避免 Ctrl+E 同时命中 E 与 Ctrl+E 两个按钮
+                if (modifiers != ModifierKeys.None) return;
+                ExecuteShortcut();
                 e.Handled = true;
             }
-            else if (ShortcutKey != Key.None && (Keyboard.Modifiers & ShortcutControl) == ShortcutControl && e.Key == ShortcutKey)
+            else if (ShortcutKey != Key.None && (modifiers & ShortcutControl) == ShortcutControl && key == ShortcutKey)
             {
-                var a = Keyboard.Modifiers;
-                if (this.Command != null) Command.Execute(this.CommandParameter);
-                this.OnClick();
+                ExecuteShortcut();
                 e.Handled = true;
             }
+        }
+        private void ExecuteShortcut()
+        {
+            if (this.Command != null && this.Command.CanExecute(this.CommandParameter)) this.Command.Execute(this.CommandParameter);
+            this.OnClick();
         }
 
         /// <summary>

@@ -11,6 +11,6 @@
       DataContext="{Binding Empty, Source={StaticResource Locator}}"
       d:DesignHeight="450" d:DesignWidth="600"
       Title="Empty">
-    <Border BorderBrush="LightGray" Margin="20" Background="{StaticResource ThemeBackground}">
+    <Border BorderBrush="LightGray" Margin="10" Background="{StaticResource ThemeBackground}">
     </Border>
 </Page>

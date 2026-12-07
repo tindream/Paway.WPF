@@ -139,11 +139,11 @@
                     <DockPanel Margin="{Binding Path=(local:AncestorBridge.Host).Padding, RelativeSource={RelativeSource Self}}">
                         <TextBlock Text="{Binding Desc}" 
                                    FontSize="{Binding Path=(local:AncestorBridge.Host).FontSize, RelativeSource={RelativeSource Self}, Converter={StaticResource valueMultiConverter}}" 
-                                   Foreground="Gray" DockPanel.Dock="Right" Margin="0,0,3,0"/>
-                        <DockPanel>
+                                   Opacity="0.7" DockPanel.Dock="Right" Margin="0,0,3,0"/>
+                        <DockPanel Margin="3,0,0,0">
                             <TextBlock Text="{Binding Subtitle}" 
                                        FontSize="{Binding Path=(local:AncestorBridge.Host).FontSize, RelativeSource={RelativeSource Self}, Converter={StaticResource valueMultiConverter}}" 
-                                       Foreground="Gray" DockPanel.Dock="Bottom"/>
+                                       Opacity="0.7" DockPanel.Dock="Bottom" />
                             <TextBlock Text="{Binding Text}"/>
                         </DockPanel>
                     </DockPanel>

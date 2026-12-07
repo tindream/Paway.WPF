@@ -1,0 +1,43 @@
+﻿<Page x:Class="Paway.Test.TestMessage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+      xmlns:local="clr-namespace:Paway.Test"
+      xmlns:model="clr-namespace:Paway.Model;assembly=Paway.Model"
+      xmlns:i="http://schemas.microsoft.com/xaml/behaviors" 
+      mc:Ignorable="d" 
+      UseLayoutRounding="True"
+      DataContext="{Binding TestMessage, Source={StaticResource Locator}}"
+      d:DesignHeight="450" d:DesignWidth="600"
+      Title="TestMessage">
+    <Border BorderBrush="LightGray" Margin="10" Background="{StaticResource ThemeBackground}">
+        <ScrollViewerEXT VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="10">
+                <TextBlock Opacity="0.8" Text="装饰器提示（显示在窗体装饰层，不阻塞操作）"/>
+                <WrapPanel Margin="0,6,0,10">
+                    <ButtonEXT Content="通知" Click="Notice_Click"/>
+                    <ButtonEXT Content="警告" Type="Warn" Click="NoticeWarn_Click"/>
+                    <ButtonEXT Content="错误" Type="Error" Click="NoticeError_Click"/>
+                    <ButtonEXT Content="可点击移除" Click="NoticeTag_Click"/>
+                    <ButtonEXT Content="Toast" Click="Toast_Click"/>
+                    <ButtonEXT Content="Hit" Click="Hit_Click"/>
+                    <ButtonEXT Content="渐入 SlowIn" Click="SlowIn_Click"/>
+                </WrapPanel>
+                <TextBlock Opacity="0.8" Text="进度提示与图片窗口"/>
+                <WrapPanel Margin="0,6,0,10">
+                    <ButtonEXT Content="进度提示" Type="Success" Click="Progress_Click"/>
+                    <ButtonEXT Content="进度条样式" Type="Success" Click="ProgressBar_Click"/>
+                    <ButtonEXT Content="图片窗口" Click="ImageWindow_Click"/>
+                </WrapPanel>
+                <TextBlock Opacity="0.8" Text="系统消息框（阻塞式，会等待用户选择）"/>
+                <WrapPanel Margin="0,6,0,0">
+                    <ButtonEXT Content="Show" Click="Show_Click"/>
+                    <ButtonEXT Content="Ask" Click="Ask_Click"/>
+                    <ButtonEXT Content="AskYN" Click="AskYN_Click"/>
+                    <ButtonEXT Content="AskYNC" Click="AskYNC_Click"/>
+                </WrapPanel>
+            </StackPanel>
+        </ScrollViewerEXT>
+    </Border>
+</Page>

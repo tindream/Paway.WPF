@@ -1,20 +1,9 @@
 ﻿using Paway.Helper;
 using Paway.WPF;
 using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading;
-using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
+using System.Windows.Media.Animation;
 
 namespace Paway.Test
 {
@@ -26,6 +15,27 @@ namespace Paway.Test
         public TestAnimation()
         {
             InitializeComponent();
+        }
+
+        private void Transition_Click(object sender, RoutedEventArgs e)
+        {
+            if (!(sender is ButtonEXT button) || !(button.Tag is string tag)) return;
+            var type = (TransitionType)Enum.Parse(typeof(TransitionType), tag);
+            AnimationHelper.Start(this.target, type);
+            this.stateText.Text = "当前动画：" + type + "（AnimationHelper.Start）";
+        }
+
+        private void StartRotate_Click(object sender, RoutedEventArgs e)
+        {
+            if (this.FindResource("RotateStory") is Storyboard storyboard) storyboard.Begin(this.rotateCard, true);
+        }
+        private void StopRotate_Click(object sender, RoutedEventArgs e)
+        {
+            if (this.FindResource("RotateStory") is Storyboard storyboard) storyboard.Stop(this.rotateCard);
+        }
+        private void ReplayBounce_Click(object sender, RoutedEventArgs e)
+        {
+            if (this.FindResource("BounceStory") is Storyboard storyboard) storyboard.Begin(this.bounce, true);
         }
     }
 }

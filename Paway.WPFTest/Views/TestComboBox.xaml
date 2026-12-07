@@ -11,24 +11,57 @@
       DataContext="{Binding TestComboBox, Source={StaticResource Locator}}"
       d:DesignHeight="450" d:DesignWidth="600"
       Title="TestComboBox">
-    <Border BorderBrush="LightGray" Margin="20" Background="{StaticResource ThemeBackground}">
-        <StackPanel>
-            <ComboBoxEXT ItemsSource="{IntList Count=20}" SelectedValue="{Binding Value}" HorizontalContentAlignment="Center" />
-            <ComboBoxEXT ItemsSource="{EnumList Type=model:MenuAuthType}" SelectedValue="{Binding Path=MenuAuthType, Converter={StaticResource enumConverter}}"/>
-            <ComboBoxEXT ItemsSource="{Binding GridList}" SelectedValuePath="Id" DisplayMemberPath="Text" SelectedValue="{Binding Id}"/>
-            <ComboBoxEXT ItemsSource="{Binding GridList}" SelectedValuePath="Text" DisplayMemberPath="Text" SelectedValue="{Binding Text}" IsEditable="True"/>
-            <ComboMulti ItemsSource="{Binding MultiList}" />
-            <ComboDate SelectedValue="{Binding DatePickerTime}" />
-            <ComboView ItemsSource="{Binding GridList}" SelectedValuePath="Id" DisplayMemberPath="Text" SelectedValue="{Binding Id}" />
-            <ComboQuery ItemsSource="{Binding GridList}" SelectedValuePath="Id" DisplayMemberPath="Text" SelectedValue="{Binding Id}" Water="输入搜索..." >
-                <i:Interaction.Triggers>
-                    <i:EventTrigger EventName="FilterEvent">
-                        <i:InvokeCommandAction Command="{Binding CbxFilterCmd}" PassEventArgsToCommand="True"/>
-                    </i:EventTrigger>
-                </i:Interaction.Triggers>
-            </ComboQuery>
-            <ComboTree ItemsSource="{Binding TreeList}" SelectedValuePath="Id" DisplayMemberPath="Text" SelectedValue="{Binding TreeId}" IQuery="True" />
-            <ComboTime/>
-        </StackPanel>
+    <Border BorderBrush="LightGray" Margin="10" Background="{StaticResource ThemeBackground}">
+        <ScrollViewerEXT VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="10" Width="430" HorizontalAlignment="Left">
+
+                <TextBlock Opacity="0.65" TextWrapping="Wrap"
+                           Text="ComboBox 系列：整数、枚举、对象、可编辑过滤、多选、日期、表格视图、搜索、树形与时间选择器。"/>
+
+                <TextBlock Margin="0,10,0,4" FontWeight="Bold" Text="1. 基础类型"/>
+                <ComboBoxEXT Title="整数" TitleMinWidth="62" ItemsSource="{IntList Count=20}"
+                             SelectedValue="{Binding Value}" HorizontalContentAlignment="Left"
+                             Animation="2" Margin="0,6,0,0"/>
+                <ComboBoxEXT Title="枚举" TitleMinWidth="62" ItemsSource="{EnumList Type=model:MenuAuthType}"
+                             SelectedValue="{Binding Path=MenuAuthType, Converter={StaticResource enumConverter}}"
+                             HorizontalContentAlignment="Left" Margin="0,6,0,0"/>
+                <ComboBoxEXT Title="对象" TitleMinWidth="62" ItemsSource="{Binding GridList}" SelectedValuePath="Id"
+                             DisplayMemberPath="Text" SelectedValue="{Binding Id}"
+                             HorizontalContentAlignment="Left" Margin="0,6,0,0"/>
+                <ComboBoxEXT Title="可编辑" TitleMinWidth="62" ItemsSource="{Binding GridList}" SelectedValuePath="Text"
+                             DisplayMemberPath="Text" SelectedValue="{Binding Text}" IsEditable="True"
+                             HorizontalContentAlignment="Left" Margin="0,6,0,0"/>
+
+                <TextBlock Margin="0,10,0,4" FontWeight="Bold" Text="2. 复合类型"/>
+                <ComboMulti Name="comboMulti" Title="多选" TitleMinWidth="62" ItemsSource="{Binding MultiList}" HorizontalContentAlignment="Left"/>
+                <ComboDate Title="日期" TitleMinWidth="62" SelectedValue="{Binding DatePickerTime}" HorizontalContentAlignment="Left" Margin="0,6,0,0"/>
+                <ComboView Title="表格" TitleMinWidth="62" ItemsSource="{Binding GridList}" SelectedValuePath="Id"
+                           DisplayMemberPath="Text" SelectedValue="{Binding Id}" HorizontalContentAlignment="Left" Margin="0,6,0,0"/>
+                <ComboQuery Title="搜索" TitleMinWidth="62" ItemsSource="{Binding GridList}" SelectedValuePath="Id"
+                            DisplayMemberPath="Text" SelectedValue="{Binding Id}" Water="输入搜索..." HorizontalContentAlignment="Left" Margin="0,6,0,0">
+                    <i:Interaction.Triggers>
+                        <i:EventTrigger EventName="FilterEvent">
+                            <i:InvokeCommandAction Command="{Binding CbxFilterCmd}" PassEventArgsToCommand="True"/>
+                        </i:EventTrigger>
+                    </i:Interaction.Triggers>
+                </ComboQuery>
+                <ComboTree Title="树形" TitleMinWidth="62" ItemsSource="{Binding TreeList}" SelectedValuePath="Id"
+                           DisplayMemberPath="Text" SelectedValue="{Binding TreeId}" IQuery="True" HorizontalContentAlignment="Left" Margin="0,6,0,0"/>
+
+                <TextBlock Margin="0,10,0,4" FontWeight="Bold" Text="3. 时间选择 ComboTime（时:分 / 时:分:秒 / 仅时）"/>
+                <ComboTime Name="comboTime" Title="时分" TitleMinWidth="62" TimeType="HourMinute" HorizontalContentAlignment="Left"/>
+                <ComboTime Name="comboTime2" Title="时分秒" TitleMinWidth="62" TimeType="Time" HorizontalContentAlignment="Left" Margin="0,6,0,0"/>
+                <ComboTime Name="comboTime3" Title="仅时" TitleMinWidth="62" TimeType="Hour" HorizontalContentAlignment="Left" Margin="0,6,0,0"/>
+
+                <TextBlock Margin="0,10,0,4" FontWeight="Bold" Text="操作"/>
+                <WrapPanel>
+                    <ButtonEXT Content="随机设值" Click="Random_Click"/>
+                    <ButtonEXT Content="清空文本" Type="Warn" Click="Clear_Click"/>
+                    <ButtonEXT Content="读取全部" Type="Info" Click="Read_Click"/>
+                </WrapPanel>
+                <TextBlock Name="stateText" Margin="0,8,0,0" TextWrapping="Wrap" Opacity="0.85" FontSize="12"
+                           Text="整数：11　枚举：　对象 Id：　文本：　日期：　树 Id：　多选：　时间："/>
+            </StackPanel>
+        </ScrollViewerEXT>
     </Border>
 </Page>

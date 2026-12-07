@@ -11,12 +11,47 @@
       DataContext="{Binding TestCheckBox, Source={StaticResource Locator}}"
       d:DesignHeight="450" d:DesignWidth="600"
       Title="TestCheckBox">
-    <Border BorderBrush="LightGray" Margin="20" Background="{StaticResource ThemeBackground}">
-        <WrapPanel>
-            <CheckBoxEXT x:Name="cbx" Content="Hello" IsChecked="True"/>
-            <CheckBoxEXT Content="World" IsChecked="{x:Null}"/>
-            <CheckButton Content="Hello" IsChecked="True" Radius="3,0,0,3" />
-            <CheckButton Content="World" Radius="0,3,3,0" Margin="-3,2,2,2"/>
-        </WrapPanel>
+    <Border BorderBrush="LightGray" Margin="10" Background="{StaticResource ThemeBackground}">
+        <ScrollViewerEXT VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="10" Width="460" HorizontalAlignment="Left">
+
+                <TextBlock Opacity="0.65" TextWrapping="Wrap"
+                           Text="CheckBoxEXT（圆形勾选）与 CheckButton（分段块）：三态、禁用、颜色类型与圆角拼接。"/>
+
+                <TextBlock Margin="0,10,0,4" FontWeight="Bold" Text="1. CheckBoxEXT 基础与三态"/>
+                <WrapPanel Name="panelA" ToggleButton.Checked="Check_Changed" ToggleButton.Unchecked="Check_Changed" ToggleButton.Indeterminate="Check_Changed">
+                    <CheckBoxEXT Content="已选中" IsChecked="True"/>
+                    <CheckBoxEXT Content="未选中"/>
+                    <CheckBoxEXT Content="半选（三态）" IsThreeState="True" IsChecked="{x:Null}"/>
+                    <CheckBoxEXT Content="禁用" IsEnabled="False" IsChecked="True"/>
+                </WrapPanel>
+
+                <TextBlock Margin="0,10,0,4" FontWeight="Bold" Text="2. CheckButton 分段块"/>
+                <WrapPanel Name="panelB" ToggleButton.Checked="Check_Changed" ToggleButton.Unchecked="Check_Changed">
+                    <CheckButton Content="周一" IsChecked="True" Radius="3,0,0,3"/>
+                    <CheckButton Content="周二" Radius="0" Margin="-3,2,2,2"/>
+                    <CheckButton Content="周三" Radius="0" Margin="-3,2,2,2"/>
+                    <CheckButton Content="周四" Radius="0,3,3,0" Margin="-3,2,2,2"/>
+                </WrapPanel>
+
+                <TextBlock Margin="0,10,0,4" FontWeight="Bold" Text="3. CheckButton 颜色类型"/>
+                <WrapPanel Name="panelC" ToggleButton.Checked="Check_Changed" ToggleButton.Unchecked="Check_Changed">
+                    <CheckButton Content="成功" Type="Success" IsChecked="True" Radius="3,0,0,3"/>
+                    <CheckButton Content="警告" Type="Warn" Radius="0" Margin="-3,2,2,2"/>
+                    <CheckButton Content="错误" Type="Error" Radius="0" Margin="-3,2,2,2"/>
+                    <CheckButton Content="信息" Type="Info" Radius="0,3,3,0" Margin="-3,2,2,2"/>
+                </WrapPanel>
+
+                <TextBlock Margin="0,10,0,4" FontWeight="Bold" Text="操作"/>
+                <WrapPanel>
+                    <ButtonEXT Content="全选" Click="All_Click"/>
+                    <ButtonEXT Content="全不选" Type="Warn" Click="None_Click"/>
+                    <ButtonEXT Content="随机" Type="Info" Click="Random_Click"/>
+                    <ButtonEXT Content="半选 → 全选" Type="Success" Click="Indeterminate_Click"/>
+                </WrapPanel>
+                <TextBlock Name="stateText" Margin="0,8,0,0" TextWrapping="Wrap" Opacity="0.85" FontSize="12"
+                           Text="选中：0"/>
+            </StackPanel>
+        </ScrollViewerEXT>
     </Border>
 </Page>

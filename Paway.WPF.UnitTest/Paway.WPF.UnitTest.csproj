@@ -1,0 +1,32 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFrameworks>net48;net8.0-windows</TargetFrameworks>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <LangVersion>7.3</LangVersion>
+    <AssemblyName>Paway.WPF.UnitTest</AssemblyName>
+    <RootNamespace>Paway.WPF.UnitTest</RootNamespace>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <!--测试项目不进包，也不生成文档-->
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <!--清楚语言目录-->
+    <SatelliteResourceLanguages>none</SatelliteResourceLanguages>
+    <NoWarn>$(NoWarn);NU1701;NU1900;MSB3277;NETSDK1135;IDE0130</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+    <PackageReference Include="NUnit" Version="3.12.0" />
+    <PackageReference Include="NUnit3TestAdapter" Version="3.15.1" />
+    <!--转换/校验断言需要直接用 Paway.Helper 的枚举与扩展方法-->
+    <PackageReference Include="Paway.Helper" Version="2.8.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Paway.WPF\Paway.WPF.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -8,6 +8,7 @@ using System.IO;
 using System.Linq;
 using System.Net.Sockets;
 using System.Reflection;
+using System.Runtime.ExceptionServices;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading;
@@ -731,7 +732,21 @@ namespace Paway.WPF
             try
             {
                 if (Application.Current == null) return false;
-                Application.Current.Dispatcher.Invoke(() => action.Invoke());
+                Exception inner = null;
+                Application.Current.Dispatcher.Invoke(() =>
+                {
+                    try
+                    {
+                        action.Invoke();
+                    }
+                    catch (Exception ex)
+                    {
+                        //Dispatcher 的 Invoke(Delegate, object[]) 重载不会把 UI 线程的异常封送回调用方，
+                        //直接抛出去会变成 Dispatcher 未处理异常（整个进程退出），所以先兜住再带回调用线程重抛
+                        inner = ex;
+                    }
+                });
+                if (inner != null) ExceptionDispatchInfo.Capture(inner).Throw();
                 return true;
             }
             catch (Exception ex)
@@ -749,7 +764,19 @@ namespace Paway.WPF
             try
             {
                 if (Application.Current == null) return false;
-                Application.Current.Dispatcher.Invoke(new Action<T>(arg => action.Invoke(arg)), t);
+                Exception inner = null;
+                Application.Current.Dispatcher.Invoke(new Action<T>(arg =>
+                {
+                    try
+                    {
+                        action.Invoke(arg);
+                    }
+                    catch (Exception ex)
+                    {
+                        inner = ex;
+                    }
+                }), t);
+                if (inner != null) ExceptionDispatchInfo.Capture(inner).Throw();
                 return true;
             }
             catch (Exception ex)
@@ -767,7 +794,21 @@ namespace Paway.WPF
             try
             {
                 if (Application.Current == null) return default;
-                return Application.Current.Dispatcher.Invoke(() => action.Invoke());
+                var result = default(T);
+                Exception inner = null;
+                Application.Current.Dispatcher.Invoke(() =>
+                {
+                    try
+                    {
+                        result = action.Invoke();
+                    }
+                    catch (Exception ex)
+                    {
+                        inner = ex;
+                    }
+                });
+                if (inner != null) ExceptionDispatchInfo.Capture(inner).Throw();
+                return result;
             }
             catch (Exception ex)
             {
@@ -784,7 +825,22 @@ namespace Paway.WPF
             try
             {
                 if (Application.Current == null) return default;
-                return (O)Application.Current.Dispatcher.Invoke(new Func<T, O>(arg => action.Invoke(arg)), t);
+                var result = default(O);
+                Exception inner = null;
+                result = (O)Application.Current.Dispatcher.Invoke(new Func<T, O>(arg =>
+                {
+                    try
+                    {
+                        return action.Invoke(arg);
+                    }
+                    catch (Exception ex)
+                    {
+                        inner = ex;
+                        return default;
+                    }
+                }), t);
+                if (inner != null) ExceptionDispatchInfo.Capture(inner).Throw();
+                return result;
             }
             catch (Exception ex)
             {

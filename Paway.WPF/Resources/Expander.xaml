@@ -102,7 +102,7 @@
                             </Grid.ColumnDefinitions>
                             <ContentPresenter Grid.Column="2"
                                               Margin="3,0,0,0"
-                                              HorizontalAlignment="Left"
+                                              HorizontalAlignment="Center"
                                               VerticalAlignment="Center"
                                               Content="{TemplateBinding Content}"
                                               ContentStringFormat="{TemplateBinding ContentStringFormat}"
@@ -198,6 +198,41 @@
                                         </TransformGroup>
                                     </ToggleButton.LayoutTransform>
                                 </ToggleButton>
+                            <ToggleButton
+                                x:Name="HeaderSiteAngle"
+                                Background="{StaticResource ThemeBackgroundSub}"
+                                MinWidth="0"
+                                MinHeight="0"
+                                FocusVisualStyle="{x:Null}"
+                                Padding="{TemplateBinding Padding}"
+                                HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                Content="{TemplateBinding Header}"
+                                ContentTemplate="{TemplateBinding HeaderTemplate}"
+                                Visibility="Collapsed"
+                                DockPanel.Dock="Right"
+                                FontFamily="{TemplateBinding FontFamily}"
+                                FontSize="{TemplateBinding FontSize}"
+                                FontStretch="{TemplateBinding FontStretch}"
+                                FontStyle="{TemplateBinding FontStyle}"
+                                FontWeight="{TemplateBinding FontWeight}"
+                                Foreground="{TemplateBinding Foreground}"
+                                Style="{StaticResource ToggleButtonStyleAngle}"
+                                IsChecked="{Binding IsExpanded, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+                                    <ToggleButton.LayoutTransform>
+                                        <TransformGroup>
+                                            <ScaleTransform />
+                                            <SkewTransform />
+                                            <RotateTransform Angle="90"/>
+                                            <TranslateTransform />
+                                        </TransformGroup>
+                                    </ToggleButton.LayoutTransform>
+                                    <ToggleButton.RenderTransform>
+                                        <TransformGroup>
+                                            <TranslateTransform/>
+                                        </TransformGroup>
+                                    </ToggleButton.RenderTransform>
+                                </ToggleButton>
                                 <ContentPresenter x:Name="ExpandSite"
                                                   Margin="{TemplateBinding Padding}"
                                                   HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
@@ -249,10 +284,6 @@
                                                 <DoubleAnimationUsingKeyFrames Storyboard.TargetName="HeaderSite" Storyboard.TargetProperty="(FrameworkElement.LayoutTransform).(TransformGroup.Children)[0].(ScaleTransform.ScaleX)">
                                                     <EasingDoubleKeyFrame KeyTime="0:0:0.2" Value="0" />
                                                 </DoubleAnimationUsingKeyFrames>
-                                                <DoubleAnimationUsingKeyFrames Storyboard.TargetName="HeaderSiteAngle" Storyboard.TargetProperty="(FrameworkElement.RenderTransform).(TransformGroup.Children)[0].(TranslateTransform.X)">
-                                                    <EasingDoubleKeyFrame KeyTime="0" Value="30" />
-                                                    <EasingDoubleKeyFrame KeyTime="0:0:0.2" Value="0" />
-                                                </DoubleAnimationUsingKeyFrames>
                                                 <DoubleAnimationUsingKeyFrames Storyboard.TargetName="HeaderSiteAngle" Storyboard.TargetProperty="(FrameworkElement.LayoutTransform).(TransformGroup.Children)[0].(ScaleTransform.ScaleY)">
                                                     <EasingDoubleKeyFrame KeyTime="0" Value="0" />
                                                     <EasingDoubleKeyFrame KeyTime="0:0:0.2" Value="1" />
@@ -270,12 +301,8 @@
                                                     <EasingDoubleKeyFrame KeyTime="0" Value="0" />
                                                     <EasingDoubleKeyFrame KeyTime="0:0:0.2" Value="1" />
                                                 </DoubleAnimationUsingKeyFrames>
-                                                <DoubleAnimationUsingKeyFrames Storyboard.TargetName="HeaderSiteAngle" Storyboard.TargetProperty="(FrameworkElement.RenderTransform).(TransformGroup.Children)[0].(TranslateTransform.X)">
-                                                    <EasingDoubleKeyFrame KeyTime="0" Value="0" />
-                                                    <EasingDoubleKeyFrame KeyTime="0:0:0.2" Value="30" />
-                                                </DoubleAnimationUsingKeyFrames>
                                                 <DoubleAnimationUsingKeyFrames Storyboard.TargetName="HeaderSiteAngle" Storyboard.TargetProperty="(FrameworkElement.LayoutTransform).(TransformGroup.Children)[0].(ScaleTransform.ScaleY)">
-                                                    <EasingDoubleKeyFrame KeyTime="0:0:0.2" Value="0" />
+                                                    <EasingDoubleKeyFrame KeyTime="0:0:0.2" Value="1" />
                                                 </DoubleAnimationUsingKeyFrames>
                                                 <!--<DoubleAnimation Duration="0:0:0.2" From="1" To="0" Storyboard.TargetProperty="Opacity" Storyboard.TargetName="HeaderSiteAngle"/>-->
                                             </Storyboard>
@@ -286,10 +313,6 @@
                                                     <EasingDoubleKeyFrame KeyTime="0:0:0.2" Value="0" />
                                                 </DoubleAnimationUsingKeyFrames>
                                                 <DoubleAnimationUsingKeyFrames Storyboard.TargetName="HeaderSite" Storyboard.TargetProperty="(FrameworkElement.LayoutTransform).(TransformGroup.Children)[0].(ScaleTransform.ScaleX)">
-                                                    <EasingDoubleKeyFrame KeyTime="0:0:0.2" Value="0" />
-                                                </DoubleAnimationUsingKeyFrames>
-                                                <DoubleAnimationUsingKeyFrames Storyboard.TargetName="HeaderSiteAngle" Storyboard.TargetProperty="(FrameworkElement.RenderTransform).(TransformGroup.Children)[0].(TranslateTransform.X)">
-                                                    <EasingDoubleKeyFrame KeyTime="0" Value="-30" />
                                                     <EasingDoubleKeyFrame KeyTime="0:0:0.2" Value="0" />
                                                 </DoubleAnimationUsingKeyFrames>
                                                 <DoubleAnimationUsingKeyFrames Storyboard.TargetName="HeaderSiteAngle" Storyboard.TargetProperty="(FrameworkElement.LayoutTransform).(TransformGroup.Children)[0].(ScaleTransform.ScaleY)">
@@ -308,64 +331,25 @@
                                                     <EasingDoubleKeyFrame KeyTime="0" Value="0" />
                                                     <EasingDoubleKeyFrame KeyTime="0:0:0.2" Value="1" />
                                                 </DoubleAnimationUsingKeyFrames>
-                                                <DoubleAnimationUsingKeyFrames Storyboard.TargetName="HeaderSiteAngle" Storyboard.TargetProperty="(FrameworkElement.RenderTransform).(TransformGroup.Children)[0].(TranslateTransform.X)">
-                                                    <EasingDoubleKeyFrame KeyTime="0" Value="0" />
-                                                    <EasingDoubleKeyFrame KeyTime="0:0:0.2" Value="-30" />
-                                                </DoubleAnimationUsingKeyFrames>
                                                 <DoubleAnimationUsingKeyFrames Storyboard.TargetName="HeaderSiteAngle" Storyboard.TargetProperty="(FrameworkElement.LayoutTransform).(TransformGroup.Children)[0].(ScaleTransform.ScaleY)">
-                                                    <EasingDoubleKeyFrame KeyTime="0:0:0.2" Value="0" />
+                                                    <EasingDoubleKeyFrame KeyTime="0:0:0.2" Value="1" />
                                                 </DoubleAnimationUsingKeyFrames>
                                             </Storyboard>
                                         </VisualState>
                                     </VisualStateGroup>
                                 </VisualStateManager.VisualStateGroups>
                             </DockPanel>
-                            <DockPanel Name="dpAngle" Visibility="Collapsed">
-                                <ToggleButton
-                                x:Name="HeaderSiteAngle"
-                                Background="{StaticResource ThemeBackgroundSub}"
-                                MinWidth="0"
-                                MinHeight="0"
-                                FocusVisualStyle="{x:Null}"
-                                Padding="{TemplateBinding Padding}"
-                                HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
-                                Content="{TemplateBinding Header}"
-                                ContentTemplate="{TemplateBinding HeaderTemplate}"
-                                DockPanel.Dock="Right"
-                                FontFamily="{TemplateBinding FontFamily}"
-                                FontSize="{TemplateBinding FontSize}"
-                                FontStretch="{TemplateBinding FontStretch}"
-                                FontStyle="{TemplateBinding FontStyle}"
-                                FontWeight="{TemplateBinding FontWeight}"
-                                Foreground="{TemplateBinding Foreground}"
-                                Style="{StaticResource ToggleButtonStyleAngle}"
-                                IsChecked="{Binding IsExpanded, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
-                                    <ToggleButton.LayoutTransform>
-                                        <TransformGroup>
-                                            <ScaleTransform />
-                                            <SkewTransform />
-                                            <RotateTransform Angle="90"/>
-                                            <TranslateTransform />
-                                        </TransformGroup>
-                                    </ToggleButton.LayoutTransform>
-                                    <ToggleButton.RenderTransform>
-                                        <TransformGroup>
-                                            <TranslateTransform/>
-                                        </TransformGroup>
-                                    </ToggleButton.RenderTransform>
-                                </ToggleButton>
-                                <TextBlock/>
-                            </DockPanel>
                         </Grid>
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="ExpandDirection" Value="Right">
-                            <Setter TargetName="dpAngle" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="HeaderSite" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="HeaderSiteAngle" Property="Visibility" Value="Visible" />
                             <Setter TargetName="HeaderSiteAngle" Property="DockPanel.Dock" Value="Left" />
                         </Trigger>
                         <Trigger Property="ExpandDirection" Value="Left">
-                            <Setter TargetName="dpAngle" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="HeaderSite" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="HeaderSiteAngle" Property="Visibility" Value="Visible" />
                         </Trigger>
                         <Trigger Property="ExpandDirection" Value="Up">
                             <Setter TargetName="ExpandSite" Property="DockPanel.Dock" Value="Top" />

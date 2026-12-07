@@ -1,4 +1,4 @@
-<Page x:Class="Paway.Test.TestTextBox"
+﻿<Page x:Class="Paway.Test.TestTextBox"
       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
@@ -11,22 +11,56 @@
       DataContext="{Binding TestTextBox, Source={StaticResource Locator}}"
       d:DesignHeight="450" d:DesignWidth="600"
       Title="TestTextBox">
-    <Border BorderBrush="LightGray" Margin="20" Background="{StaticResource ThemeBackground}">
-        <StackPanel>
-            <TextBoxEXT Name="tb" Icon="pack://application:,,,/Paway.Test;component/Images/close.png" Animation="2" BorderThickness="0,0,0,1" Radius="0" MaxLength="4"
-                            HorizontalContentAlignment="Center">
-                <Binding Path="Pad">
-                    <Binding.ValidationRules>
-                        <RegexValidationRule RegexType="Word" MinLength="2" MaxLength="4"/>
-                    </Binding.ValidationRules>
-                </Binding>
-            </TextBoxEXT>
-            <PasswordBox PasswordBoxEXT.Icon="pack://application:,,,/Paway.Test;component/Images/close.png"
-                             HorizontalContentAlignment="Center"
-                             PasswordBoxEXT.Password="{Binding Pad}"
-                             PasswordBoxEXT.Radius="0"
-                             PasswordBoxEXT.Animation="2" BorderThickness="0,0,0,1"/>
-            <RichTextBoxEXT />
-        </StackPanel>
+    <Border BorderBrush="LightGray" Margin="10" Background="{StaticResource ThemeBackground}">
+        <ScrollViewerEXT VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="10" Width="440" HorizontalAlignment="Left">
+
+                <TextBlock Opacity="0.65" TextWrapping="Wrap"
+                           Text="TextBoxEXT：标题、水印、图标、动画高度、只输入校验；密码框、富文本框与数字框的取值联动。"/>
+
+                <TextBlock Margin="0,12,0,4" FontWeight="Bold" Text="1. 标题 / 水印 / 图标 / 动画"/>
+                <TextBoxEXT Name="tb" Title="账号" TitleMinWidth="56" Water="请输入 2-4 位字母" IconWidth="24"
+                            Icon="pack://application:,,,/Paway.Test;component/Images/refresh.png"
+                            Animation="2" MaxLength="4" Radius="3" HorizontalContentAlignment="Left" >
+                    <Binding Path="Pad" UpdateSourceTrigger="PropertyChanged">
+                        <Binding.ValidationRules>
+                            <RegexValidationRule RegexType="Word" MinLength="2" MaxLength="4"/>
+                        </Binding.ValidationRules>
+                    </Binding>
+                </TextBoxEXT>
+                <TextBoxEXT Title="单位" TitleMinWidth="56" Water="带单位与圆角" Unit="元" Radius="8"
+                            HorizontalContentAlignment="Left" Margin="0,6,0,0"/>
+                <TextBoxEXT Title="数字键盘" TitleMinWidth="56" Water="聚焦后弹出数字键盘" Keyboard="Num"
+                            Radius="3" HorizontalContentAlignment="Left" Margin="0,6,0,0"/>
+
+                <TextBlock Margin="0,12,0,4" FontWeight="Bold" Text="2. 密码框 PasswordBox（与账号共用绑定）"/>
+                <PasswordBox Name="pwd" PasswordBoxEXT.Title="密码" PasswordBoxEXT.TitleMinWidth="56"
+                             PasswordBoxEXT.Water="请输入密码" PasswordBoxEXT.Radius="3" PasswordBoxEXT.IconWidth="24"
+                             PasswordBoxEXT.Icon="pack://application:,,,/Paway.Test;component/Images/refresh.png"
+                             PasswordBoxEXT.Animation="2" HorizontalContentAlignment="Left"
+                             PasswordBoxEXT.Password="{Binding Pad, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+
+                <TextBlock Margin="0,12,0,4" FontWeight="Bold" Text="3. 富文本框 RichTextBoxEXT"/>
+                <RichTextBoxEXT Name="rich" Height="70" BorderThickness="1" Padding="6"/>
+
+                <TextBlock Margin="0,12,0,4" FontWeight="Bold" Text="4. 数字框 TextBoxNumeric（范围 0-100，两位小数，步长 0.5）"/>
+                <TextBoxNumeric Name="numeric" Title="数值" TitleMinWidth="56" Unit="%" Decimal="2"
+                                MinValue="0" MaxValue="100" Interval="0.5" HorizontalContentAlignment="Left"
+                                Text="10"/>
+
+                <TextBlock Margin="0,12,0,4" FontWeight="Bold" Text="操作"/>
+                <WrapPanel>
+                    <ButtonEXT Content="设置账号 AB" Click="SetPad_Click"/>
+                    <ButtonEXT Content="清空" Type="Warn" Click="Clear_Click"/>
+                    <ButtonEXT Content="检查校验" Type="Info" Click="Check_Click"/>
+                    <ButtonEXT Content="数字 88.5" Type="Success" Click="SetNumber_Click"/>
+                    <ButtonEXT Content="数字 +0.5" Click="AddNumber_Click"/>
+                </WrapPanel>
+                <TextBlock Name="stateText" Margin="0,8,0,0" TextWrapping="Wrap" Opacity="0.85" FontSize="12"
+                           Text="账号：1"/>
+                <TextBlock Name="richText" Margin="0,4,0,0" TextWrapping="Wrap" Opacity="0.85" FontSize="12"
+                           Text="富文本：空"/>
+            </StackPanel>
+        </ScrollViewerEXT>
     </Border>
 </Page>

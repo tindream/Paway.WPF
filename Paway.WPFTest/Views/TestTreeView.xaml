@@ -11,13 +11,30 @@
       DataContext="{Binding TestTreeView, Source={StaticResource Locator}}"
       d:DesignHeight="450" d:DesignWidth="600"
       Title="TestTreeView">
-    <Border BorderBrush="LightGray" Margin="20" Background="{StaticResource ThemeBackground}">
-        <TreeViewEXT x:Name="TreeViewOrg" ICheckBox="Visible" ItemsSource="{Binding TreeList}">
-            <i:Interaction.Triggers>
-                <i:EventTrigger EventName="SelectedItemChanged">
-                    <i:InvokeCommandAction Command="{Binding SelectedItemChanged}" CommandParameter="{Binding ElementName=TreeViewOrg}"/>
-                </i:EventTrigger>
-            </i:Interaction.Triggers>
-        </TreeViewEXT>
+    <Border BorderBrush="LightGray" Margin="10" Background="{StaticResource ThemeBackground}">
+        <DockPanel Margin="10">
+            <TextBlock DockPanel.Dock="Top" Opacity="0.65" TextWrapping="Wrap"
+                       Text="TreeViewEXT：勾选框、UserMode、展开/折叠、全选与拖动排序（同组内可拖动）。"/>
+
+            <WrapPanel DockPanel.Dock="Top" Margin="0,8,0,6">
+                <ButtonEXT Name="checkBtn" Content="勾选框：显示" Click="ToggleCheck_Click"/>
+                <ButtonEXT Name="userBtn" Content="UserMode：否" Type="Info" Click="ToggleUser_Click"/>
+                <ButtonEXT Content="展开全部" Click="ExpandAll_Click"/>
+                <ButtonEXT Content="折叠全部" Click="CollapseAll_Click"/>
+                <ButtonEXT Content="全选" Type="Success" Click="CheckAll_Click"/>
+                <ButtonEXT Content="清除勾选" Type="Warn" Click="ClearCheck_Click"/>
+                <ButtonEXT Content="统计" Click="Read_Click"/>
+            </WrapPanel>
+            <TextBlock Name="stateText" DockPanel.Dock="Bottom" Margin="0,4,0,0" Opacity="0.85" FontSize="12"
+                       Text="勾选：0　节点数：0　选中 Id：-"/>
+
+            <TreeViewEXT x:Name="tree" ICheckBox="Visible" ItemsSource="{Binding TreeList}">
+                <i:Interaction.Triggers>
+                    <i:EventTrigger EventName="SelectedItemChanged">
+                        <i:InvokeCommandAction Command="{Binding SelectedItemChanged}" CommandParameter="{Binding ElementName=tree}"/>
+                    </i:EventTrigger>
+                </i:Interaction.Triggers>
+            </TreeViewEXT>
+        </DockPanel>
     </Border>
 </Page>

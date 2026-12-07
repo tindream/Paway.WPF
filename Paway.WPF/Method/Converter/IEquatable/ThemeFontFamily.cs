@@ -55,7 +55,8 @@ namespace Paway.WPF
         public bool Equals(ThemeFontFamily other)
         {
             if (other is null) return false;//x.Equals(null) 会选中强类型重载，原实现直接 NRE
-            return Value.Equals(other.Value);
+            //Value 可能为 null（默认构造/未取到主题字体），直接调 Value.Equals 会 NRE
+            return object.Equals(Value, other.Value);
         }
         /// <summary>
         /// 与非泛型调用保持一致

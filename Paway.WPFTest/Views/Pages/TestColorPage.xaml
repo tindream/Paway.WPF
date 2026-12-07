@@ -10,27 +10,88 @@
       UseLayoutRounding="True"
       d:DesignHeight="450" d:DesignWidth="600"
       Title="TestColorPage">
-    <Border BorderBrush="LightGray" Margin="20">
-        <WrapPanel HorizontalAlignment="Center">
-            <StackPanel>
-                <Button Background="{StaticResource Success}" BorderThickness="0" Content="成功" Height="48" Width="150" Foreground="White"/>
-                <Button Background="{StaticResource Warn}" BorderThickness="0" Content="警告" Height="48" Width="150" Foreground="White"/>
-                <Button Background="{StaticResource Error}" BorderThickness="0" Content="错误" Height="48" Width="150" Foreground="White"/>
+    <Border BorderBrush="LightGray" Margin="10" Background="{StaticResource ThemeBackground}">
+        <DockPanel Margin="10">
+            <TextBlock DockPanel.Dock="Top" Opacity="0.65" TextWrapping="Wrap"
+                       Text="主题颜色资源：Theme* 系列随主题色自动变化（可在“选择颜色”窗口切换），语义色为固定值。色块下方为资源键名。"/>
 
-                <Button Background="{StaticResource ThemeColor}" BorderThickness="0" Content="主题颜色" Height="48" Width="150" Foreground="White"/>
-                <Button Background="{StaticResource ThemeColorSub}" BorderThickness="0" Content="主题次色" Height="48" Width="150" Foreground="White"/>
-                <Button Background="{StaticResource ThemeColorLight}" BorderThickness="0" Content="主题浅色" Height="48" Width="150" Foreground="White"/>
-                <Button Background="{StaticResource ThemeColorHigh}" BorderThickness="0" Content="主题深色" Height="48" Width="150" Foreground="White"/>
-               </StackPanel>
-            <StackPanel>
-                <Button Background="{StaticResource ThemeBackground}" Foreground="{StaticResource ThemeForeground}" BorderThickness="0" Content="背景色" Height="48" Width="150" />
-                <Button Background="{StaticResource ThemeBackgroundSub}" Foreground="{StaticResource ThemeForeground}" BorderThickness="0" Content="背景次色" Height="48" Width="150" />
-                <Button Background="{StaticResource ThemeBackgroundHigh}" Foreground="{StaticResource ThemeForeground}" BorderThickness="0" Content="背景深色" Height="48" Width="150" />
-
-                <Button Background="Transparent" Foreground="{StaticResource ThemeForeground}" BorderThickness="0" Content="前景色" Height="48" Width="150" />
-                <Button Background="Transparent" Foreground="{StaticResource ThemeForegroundSub}" BorderThickness="0" Content="前景次色" Height="48" Width="150" />
-                <Button Background="Transparent" Foreground="{StaticResource ThemeForegroundLight}" BorderThickness="0" Content="前景浅色" Height="48" Width="150" />
-            </StackPanel>
-        </WrapPanel>
+            <ScrollViewerEXT VerticalScrollBarVisibility="Auto">
+                <UniformGrid Columns="2">
+                    <UniformGrid.Resources>
+                        <!--白/浅色块与页面背景同色，必须有边框才看得出形状-->
+                        <Style x:Key="ColorBlock" TargetType="Border">
+                            <Setter Property="Height" Value="34"/>
+                            <Setter Property="CornerRadius" Value="4"/>
+                            <Setter Property="BorderThickness" Value="1"/>
+                            <Setter Property="BorderBrush" Value="{StaticResource ThemeForegroundLight}"/>
+                        </Style>
+                    </UniformGrid.Resources>
+                    <StackPanel Margin="4">
+                        <Border Style="{StaticResource ColorBlock}" Background="{StaticResource ThemeColor}"/>
+                        <TextBlock Text="ThemeColor（主题色）" FontSize="11" Opacity="0.65" Margin="0,2,0,0"/>
+                    </StackPanel>
+                    <StackPanel Margin="4">
+                        <Border Style="{StaticResource ColorBlock}" Background="{StaticResource ThemeColorSub}"/>
+                        <TextBlock Text="ThemeColorSub（主题次色）" FontSize="11" Opacity="0.65" Margin="0,2,0,0"/>
+                    </StackPanel>
+                    <StackPanel Margin="4">
+                        <Border Style="{StaticResource ColorBlock}" Background="{StaticResource ThemeColorLight}"/>
+                        <TextBlock Text="ThemeColorLight（主题浅色）" FontSize="11" Opacity="0.65" Margin="0,2,0,0"/>
+                    </StackPanel>
+                    <StackPanel Margin="4">
+                        <Border Style="{StaticResource ColorBlock}" Background="{StaticResource ThemeColorHigh}"/>
+                        <TextBlock Text="ThemeColorHigh（主题深色）" FontSize="11" Opacity="0.65" Margin="0,2,0,0"/>
+                    </StackPanel>
+                    <StackPanel Margin="4">
+                        <Border Style="{StaticResource ColorBlock}" Background="{StaticResource ThemeBackground}"/>
+                        <TextBlock Text="ThemeBackground（背景色）" FontSize="11" Opacity="0.65" Margin="0,2,0,0"/>
+                    </StackPanel>
+                    <StackPanel Margin="4">
+                        <Border Style="{StaticResource ColorBlock}" Background="{StaticResource ThemeBackgroundSub}"/>
+                        <TextBlock Text="ThemeBackgroundSub（背景次色）" FontSize="11" Opacity="0.65" Margin="0,2,0,0"/>
+                    </StackPanel>
+                    <StackPanel Margin="4">
+                        <Border Style="{StaticResource ColorBlock}" Background="{StaticResource ThemeBackgroundHigh}"/>
+                        <TextBlock Text="ThemeBackgroundHigh（背景深色）" FontSize="11" Opacity="0.65" Margin="0,2,0,0"/>
+                    </StackPanel>
+                    <StackPanel Margin="4">
+                        <Border Style="{StaticResource ColorBlock}" Background="{StaticResource ThemeForeground}"/>
+                        <TextBlock Text="ThemeForeground（前景色）" FontSize="11" Opacity="0.65" Margin="0,2,0,0"/>
+                    </StackPanel>
+                    <StackPanel Margin="4">
+                        <Border Style="{StaticResource ColorBlock}" Background="{StaticResource ThemeForegroundSub}"/>
+                        <TextBlock Text="ThemeForegroundSub（前景次色）" FontSize="11" Opacity="0.65" Margin="0,2,0,0"/>
+                    </StackPanel>
+                    <StackPanel Margin="4">
+                        <Border Style="{StaticResource ColorBlock}" Background="{StaticResource ThemeForegroundLight}"/>
+                        <TextBlock Text="ThemeForegroundLight（前景浅色）" FontSize="11" Opacity="0.65" Margin="0,2,0,0"/>
+                    </StackPanel>
+                    <StackPanel Margin="4">
+                        <Border Style="{StaticResource ColorBlock}" Background="{StaticResource Success}"/>
+                        <TextBlock Text="Success（成功）" FontSize="11" Opacity="0.65" Margin="0,2,0,0"/>
+                    </StackPanel>
+                    <StackPanel Margin="4">
+                        <Border Style="{StaticResource ColorBlock}" Background="{StaticResource Warn}"/>
+                        <TextBlock Text="Warn（警告）" FontSize="11" Opacity="0.65" Margin="0,2,0,0"/>
+                    </StackPanel>
+                    <StackPanel Margin="4">
+                        <Border Style="{StaticResource ColorBlock}" Background="{StaticResource Error}"/>
+                        <TextBlock Text="Error（错误）" FontSize="11" Opacity="0.65" Margin="0,2,0,0"/>
+                    </StackPanel>
+                    <StackPanel Margin="4">
+                        <Border Style="{StaticResource ColorBlock}" Background="{StaticResource Info}"/>
+                        <TextBlock Text="Info（信息）" FontSize="11" Opacity="0.65" Margin="0,2,0,0"/>
+                    </StackPanel>
+                    <StackPanel Margin="4">
+                        <Border Style="{StaticResource ColorBlock}" Background="{StaticResource Disable}"/>
+                        <TextBlock Text="Disable（禁用）" FontSize="11" Opacity="0.65" Margin="0,2,0,0"/>
+                    </StackPanel>
+                    <StackPanel Margin="4">
+                        <Border Style="{StaticResource ColorBlock}" Background="{StaticResource Color}"/>
+                        <TextBlock Text="Color（默认蓝）" FontSize="11" Opacity="0.65" Margin="0,2,0,0"/>
+                    </StackPanel>
+                </UniformGrid>
+            </ScrollViewerEXT>
+        </DockPanel>
     </Border>
 </Page>

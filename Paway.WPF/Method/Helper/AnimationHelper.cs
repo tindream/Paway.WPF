@@ -56,7 +56,13 @@ namespace Paway.WPF
         {
             if (!(sender is FrameworkElement element)) return;
             element.Loaded -= Element_Loaded;
-            if (element.GetValue(PendingTypeProperty) is TransitionType pending) Start(element, pending);
+            if (element.GetValue(PendingTypeProperty) is TransitionType pending)
+            {
+                //Loaded 阶段元素还在初始化，此时 BeginAnimation 会被随后的样式/本地值应用覆盖掉
+                //（实测：Loaded 内启动动画后 HasAnimatedProperties 立刻回到 false，界面看不到任何过渡）；
+                //延后一次调度，让动画落在最终值之上
+                element.BeginInvoke(() => Start(element, pending));
+            }
         }
         /// <summary>
         /// 启动动画

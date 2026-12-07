@@ -137,7 +137,7 @@ namespace Paway.WPF
         /// </summary>
         public static readonly DependencyProperty IconStretchProperty =
             DependencyProperty.RegisterAttached(nameof(IconStretch), typeof(Stretch), typeof(PasswordBoxEXT),
-            new PropertyMetadata(Stretch.None));
+            new PropertyMetadata(Stretch.Uniform));
         /// <summary>
         /// </summary>
         public static readonly DependencyProperty WaterProperty =
@@ -293,7 +293,7 @@ namespace Paway.WPF
 
         /// <summary>
         /// 图标的内容如何拉伸才适合其磁贴
-        /// <para>默认值：None</para>
+        /// <para>默认值：Uniform</para>
         /// </summary>
         [Category("扩展")]
         [Description("图标的内容如何拉伸才适合其磁贴")]

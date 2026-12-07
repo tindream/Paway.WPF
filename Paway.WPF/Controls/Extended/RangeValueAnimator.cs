@@ -18,8 +18,20 @@ namespace Paway.WPF
         private sealed class Token
         {
             public int Value;
+            /// <summary>动画是否正在驱动 Value</summary>
+            public bool Animating;
         }
         private static readonly ConditionalWeakTable<RangeBase, Token> Tokens = new ConditionalWeakTable<RangeBase, Token>();
+
+        /// <summary>
+        /// 是否正在由本动画驱动 Value
+        /// <para>供控件区分“动画自己的逐帧变化”和“用户拖动/外部赋值”：前者不能回写目标值，后者必须回写</para>
+        /// </summary>
+        internal static bool IsAnimating(RangeBase owner)
+        {
+            Token token;
+            return owner != null && Tokens.TryGetValue(owner, out token) && token.Animating;
+        }
 
         /// <summary>
         /// 从当前显示值过渡到目标值，动画结束即释放 Value 属性并落定目标值
@@ -28,6 +40,7 @@ namespace Paway.WPF
         {
             var token = Tokens.GetOrCreateValue(owner);
             var version = ++token.Value;
+            token.Animating = true;
             var animValue = new DoubleAnimation(fromValue, target, new Duration(TimeSpan.FromMilliseconds(animTime)))
             {
                 FillBehavior = FillBehavior.HoldEnd,
@@ -37,8 +50,12 @@ namespace Paway.WPF
             {
                 //已被新动画或拖动接管：这次完成属于过期动画，再改 Value 会把用户操作改回去
                 if (token.Value != version) return;
+                //撤时钟会让 Value 先回落到基准值（通常是 0）再被 SetCurrentValue 抬回目标值，
+                //中间那一次 0 的 ValueChanged 必须仍按"动画中"处理，否则会把 0 同步回目标值。
+                //因此 Animating 标志放在整段落定之后才清掉
                 owner.BeginAnimation(RangeBase.ValueProperty, null);
                 owner.SetCurrentValue(RangeBase.ValueProperty, target);   //写入时由 RangeBase 按 Min/Max 强制
+                token.Animating = false;
             };
             owner.BeginAnimation(RangeBase.ValueProperty, animValue);
         }
@@ -52,10 +69,16 @@ namespace Paway.WPF
             var token = Tokens.GetOrCreateValue(owner);
             //让已在飞行中的动画完成时认不出自己
             token.Value++;
-            if (!owner.HasAnimatedProperties) return;
+            if (!owner.HasAnimatedProperties)
+            {
+                token.Animating = false;
+                return;
+            }
             var value = owner.Value;
+            //与 Completed 同理：撤时钟会有一次回落到 0 的事件，期间保持 Animating，避免被同步回目标值
             owner.BeginAnimation(RangeBase.ValueProperty, null);
             owner.SetCurrentValue(RangeBase.ValueProperty, value);
+            token.Animating = false;
         }
     }
 }

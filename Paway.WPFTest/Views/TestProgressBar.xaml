@@ -11,13 +11,50 @@
       DataContext="{Binding TestProgressBar, Source={StaticResource Locator}}"
       d:DesignHeight="450" d:DesignWidth="600"
       Title="TestProgressBar">
-    <Border BorderBrush="LightGray" Margin="20" Background="{StaticResource ThemeBackground}">
-        <StackPanel>
-            <Progress Width="40" Height="40" />
-            <ProgressBarEXT AnimationValue="{Binding Value}" Minimum="0" Maximum="100" Name="progress" SmallChange="0.2"/>
-            <ProgressRound AnimationValue="{Binding Value}" Width="70" IDrag="True" Angle="280" AngleStart="-140"/>
-            <ProgressBoard AnimationValue="{Binding Value}" Width="70" />
-            <TextBoxNumeric Text="{Binding SValue}"/>
-        </StackPanel>
+    <Border BorderBrush="LightGray" Margin="10" Background="{StaticResource ThemeBackground}">
+        <ScrollViewerEXT VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="10" Width="430" HorizontalAlignment="Left">
+
+                <TextBlock Opacity="0.65" TextWrapping="Wrap"
+                           Text="Progress（不确定进度）、ProgressBarEXT / ProgressRound / ProgressBoard（动画值）与数字框双向联动。"/>
+
+                <TextBlock Margin="0,10,0,4" FontWeight="Bold" Text="1. 不确定进度 Progress（IsActive 由控件内部维护，仅可读）"/>
+                <StackPanel Orientation="Horizontal">
+                    <Progress Name="progress" Width="36" Height="36"/>
+                    <Progress Width="36" Height="36" Margin="16,0,0,0" ItemBrush="#FFF8331E"/>
+                    <Progress Width="36" Height="36" Margin="16,0,0,0" ItemBrush="#FF2DB84D"/>
+                </StackPanel>
+
+                <TextBlock Margin="0,10,0,4" FontWeight="Bold" Text="2. 进度条 ProgressBarEXT（动画值 + 文本）"/>
+                <ProgressBarEXT Name="bar" AnimationValue="{Binding Value}" Minimum="0" Maximum="100" SmallChange="0.2"/>
+                <TextBlock Name="barText" Margin="0,4,0,0" Opacity="0.85" FontSize="12" Text="当前值：10"/>
+
+                <TextBlock Margin="0,10,0,4" FontWeight="Bold" Text="3. 圆环 / 仪表盘（可拖动 IDrag）"/>
+                <StackPanel Orientation="Horizontal">
+                    <ProgressRound AnimationValue="{Binding Value}" Width="80" Height="80" IDrag="True" Angle="280" AngleStart="-140"/>
+                    <ProgressRound AnimationValue="{Binding Value}" Width="80" Height="80" IForward="True" Margin="16,0,0,0"/>
+                    <ProgressBoard AnimationValue="{Binding Value}" Width="90" Height="90" Margin="16,0,0,0"/>
+                </StackPanel>
+
+                <TextBlock Margin="0,10,0,4" FontWeight="Bold" Text="4. 数字框联动 TextBoxNumeric"/>
+                <TextBoxNumeric Text="{Binding SValue}" Title="数值" TitleMinWidth="48" Unit="%"
+                                Decimal="0" MinValue="0" MaxValue="100" Interval="1"
+                                HorizontalContentAlignment="Left"/>
+
+                <TextBlock Margin="0,10,0,4" FontWeight="Bold" Text="操作"/>
+                <WrapPanel>
+                    <ButtonEXT Content="-10" Click="Decrease_Click"/>
+                    <ButtonEXT Content="+10" Click="Increase_Click"/>
+                    <ButtonEXT Content="动画到 100" Type="Success" Click="Animate_Click"/>
+                    <ButtonEXT Content="循环推进" Type="Info" Click="Loop_Click"/>
+                    <ButtonEXT Content="高频推进 ×20" Type="Warn" Click="Burst_Click"/>
+                    <ButtonEXT Content="停止" Click="Stop_Click"/>
+                </WrapPanel>
+                <TextBlock Name="stateText" Margin="0,8,0,0" TextWrapping="Wrap" Opacity="0.85" FontSize="12"
+                           Text="模型值：10　控件值：10　动画：无"/>
+                <TextBlock Name="burstText" Margin="0,4,0,0" TextWrapping="Wrap" Opacity="0.75" FontSize="12"
+                           Text="高频推进结果：未测试"/>
+            </StackPanel>
+        </ScrollViewerEXT>
     </Border>
 </Page>

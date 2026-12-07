@@ -88,7 +88,10 @@
                                       ClickMode="Press"
                                       Template="{StaticResource ComboBoxToggleButton}"
                                       IsChecked="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}}" />
-                        <!--必须将 TextBox 命名为 PART_EditableTextBox，否则 ComboBox 将无法识别它-->
+                        <!--必须将 TextBox 命名为 PART_EditableTextBox，否则 ComboBox 将无法识别它。
+                            输入框自己必须撑满：原先把 HorizontalAlignment 绑到 HorizontalContentAlignment，
+                            界面普遍设 Left 时输入框会缩到文字宽度(几十像素)，右侧点不到、也输不进；
+                            文字的左右位置改由 TextBox 内部内容对齐（HorizontalContentAlignment）负责-->
                         <local:TextBoxEXT x:Name="PART_EditableTextBox"
                                           Margin="-1,0,0,0" BorderThickness="0"
                                           FontSize="{TemplateBinding FontSize}"
@@ -99,8 +102,10 @@
                                           Radius="{TemplateBinding Radius}"
                                           Water="{TemplateBinding Water}"
                                           WaterSize="{TemplateBinding WaterSize}"
-                                          HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" 
-                                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                          HorizontalAlignment="Stretch"
+                                          HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          VerticalAlignment="Stretch"
+                                          VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
                                           IsReadOnly="{TemplateBinding IsReadOnly}"/>
                         <Grid Name="grid" Grid.Column="1" Grid.ColumnSpan="3" VerticalAlignment="Bottom" Visibility="Collapsed">
                             <Grid.ColumnDefinitions>

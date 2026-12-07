@@ -1,4 +1,4 @@
-using CommunityToolkit.Mvvm.Input;
+﻿using CommunityToolkit.Mvvm.Input;
 using OxyPlot;
 using OxyPlot.Annotations;
 using OxyPlot.Axes;
@@ -69,5 +69,15 @@ namespace Paway.Test
     {
         public string Name { get; set; }
         public List<ListViewItemModel> List { get; set; } = new List<ListViewItemModel>();
+
+        private bool isSelected;
+        /// <summary>
+        /// 行选中标记（DataGridEXT 会按模型属性重建列，缺少该属性时表头全选列会被丢弃）
+        /// </summary>
+        public bool IsSelected
+        {
+            get { return isSelected; }
+            set { if (isSelected != value) { isSelected = value; OnPropertyChanged(); } }
+        }
     }
 }

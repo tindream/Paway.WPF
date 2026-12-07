@@ -61,8 +61,10 @@
                                           Water="{TemplateBinding Water}"
                                           WaterSize="{TemplateBinding WaterSize}"
                                           IsReadOnly="{TemplateBinding IsReadOnly}"
-                                          HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" 
-                                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                                          HorizontalAlignment="Stretch" 
+                                          HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}" 
+                                          VerticalAlignment="Stretch"
+                                          VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"/>
                         <Popup x:Name="PART_Popup" 
                                AllowsTransparency="True" 
                                StaysOpen="True"

@@ -11,11 +11,37 @@
       DataContext="{Binding TestImage, Source={StaticResource Locator}}"
       d:DesignHeight="450" d:DesignWidth="600"
       Title="TestImage">
-    <Border BorderBrush="LightGray" Margin="20" Background="{StaticResource ThemeBackground}">
-        <DockPanel>
-            <ButtonEXT DockPanel.Dock="Top" Content="选择" Click="SelectImage"/>
+    <Border BorderBrush="LightGray" Margin="10" Background="{StaticResource ThemeBackground}">
+        <DockPanel Margin="10">
+            <TextBlock DockPanel.Dock="Top" Opacity="0.65" TextWrapping="Wrap"
+                       Text="ImageEXT：标题、源切换、滚轮缩放、拖动、右键菜单、双击放大、另存/打开目录。"/>
+
+            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,8,0,0">
+                <ButtonEXT Content="切换图片" Click="SwitchImage_Click"/>
+                <ButtonEXT Content="打开文件" Type="Success" Click="SelectImage_Click"/>
+                <ButtonEXT Content="重置缩放" Type="Info" Click="Reset_Click"/>
+                <ButtonEXT Content="信息" Click="Info_Click"/>
+            </StackPanel>
+
+            <WrapPanel DockPanel.Dock="Top" Margin="0,8,0,6">
+                <CheckBoxEXT Content="滚轮缩放 IZoom" Name="cbZoom" IsChecked="True" Click="Feature_Changed"/>
+                <CheckBoxEXT Content="拖动视图 IPoint" Name="cbPoint" IsChecked="True" Click="Feature_Changed"/>
+                <CheckBoxEXT Content="右键菜单 IMenu" Name="cbMenu" IsChecked="True" Click="Feature_Changed"/>
+                <CheckBoxEXT Content="重置 IReset" Name="cbReset" IsChecked="True" Click="Feature_Changed"/>
+                <CheckBoxEXT Content="另存 ISave" Name="cbSave" IsChecked="True" Click="Feature_Changed"/>
+                <CheckBoxEXT Content="打开目录 IFolder" Name="cbFolder" IsChecked="True" Click="Feature_Changed"/>
+                <CheckBoxEXT Content="双击放大 IDoubleView" Name="cbDouble" IsChecked="True" Click="Feature_Changed"/>
+                <CheckBoxEXT Content="关闭按钮 IClose" Name="cbClose" Click="Feature_Changed"/>
+            </WrapPanel>
+
+            <Border DockPanel.Dock="Bottom" Margin="0,6,0,0">
+                <TextBlock Name="infoText" Opacity="0.8" FontSize="12" TextWrapping="Wrap" Text="图片标题：Hello World"/>
+            </Border>
+
             <Border CornerRadius="0,0,10,10" BorderThickness="1" BorderBrush="LightGray" ClipToBounds="True">
-                <ImageEXT Name="image" Title="Hello World" Source="/Paway.Test;component/Images/progress.png" MinHeight="100"/>
+                <ImageEXT Name="image" Title="Hello World" Source="/Paway.Test;component/Images/progress.png"
+                          IZoom="True" IPoint="True" IMenu="True" IReset="True" ISave="True" IFolder="True"
+                          IDoubleView="True" MinHeight="120"/>
             </Border>
         </DockPanel>
     </Border>

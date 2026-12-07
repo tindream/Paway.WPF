@@ -11,13 +11,52 @@
       DataContext="{Binding TestRadio, Source={StaticResource Locator}}"
       d:DesignHeight="450" d:DesignWidth="600"
       Title="TestRadio">
-    <Border BorderBrush="LightGray" Margin="20" Background="{StaticResource ThemeBackground}">
-        <WrapPanel>
-            <RadioBox Name="rb" Content="Hello" IsChecked="True"/>
-            <RadioBox Content="World" IsChecked="True" />
-            <RadioBox Content="Watch" IsChecked="{x:Null}" IsEnabled="False"/>
-            <RadioButtonEXT Content="Hello" IsChecked="True" Radius="3,0,0,3"/>
-            <RadioButtonEXT Content="World" IsChecked="True" Radius="0,3,3,0" Margin="-3,2,2,2"/>
-        </WrapPanel>
+    <Border BorderBrush="LightGray" Margin="10" Background="{StaticResource ThemeBackground}">
+        <ScrollViewerEXT VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="10" Width="460" HorizontalAlignment="Left">
+
+                <TextBlock Opacity="0.65" TextWrapping="Wrap"
+                           Text="RadioBox（圆形单选）与 RadioButtonEXT（分段按钮）：分组互斥、禁用、未选中态、颜色类型与标题。"/>
+
+                <TextBlock Margin="0,10,0,4" FontWeight="Bold" Text="1. RadioBox 分组 A"/>
+                <WrapPanel Name="groupA" ToggleButton.Checked="Radio_Changed">
+                    <RadioBox Content="选项 1" GroupName="A" IsChecked="True"/>
+                    <RadioBox Content="选项 2" GroupName="A"/>
+                    <RadioBox Content="选项 3（禁用）" GroupName="A" IsEnabled="False"/>
+                    <RadioBox Content="三态 null（半透明点）" IsChecked="{x:Null}"/>
+                </WrapPanel>
+
+                <TextBlock Margin="0,10,0,4" FontWeight="Bold" Text="2. RadioButtonEXT 分段按钮 分组 B"/>
+                <WrapPanel Name="groupB" ToggleButton.Checked="Radio_Changed">
+                    <RadioButtonEXT Content="日" GroupName="B" IsChecked="True" Radius="3,0,0,3"/>
+                    <RadioButtonEXT Content="周" GroupName="B" Radius="0" Margin="-3,2,2,2"/>
+                    <RadioButtonEXT Content="月" GroupName="B" Radius="0" Margin="-3,2,2,2"/>
+                    <RadioButtonEXT Content="年" GroupName="B" Radius="0,3,3,0" Margin="-3,2,2,2"/>
+                </WrapPanel>
+
+                <TextBlock Margin="0,10,0,4" FontWeight="Bold" Text="3. 颜色类型 分组 C"/>
+                <WrapPanel Name="groupC" ToggleButton.Checked="Radio_Changed">
+                    <RadioButtonEXT Content="成功" Type="Success" GroupName="C" Radius="3,0,0,3" IsChecked="True"/>
+                    <RadioButtonEXT Content="警告" Type="Warn" GroupName="C" Radius="0" Margin="-3,2,2,2"/>
+                    <RadioButtonEXT Content="错误" Type="Error" GroupName="C" Radius="0" Margin="-3,2,2,2"/>
+                    <RadioButtonEXT Content="信息" Type="Info" GroupName="C" Radius="0,3,3,0" Margin="-3,2,2,2"/>
+                </WrapPanel>
+
+                <TextBlock Margin="0,10,0,4" FontWeight="Bold" Text="4. 带标题 分组 D"/>
+                <WrapPanel Name="groupD" ToggleButton.Checked="Radio_Changed">
+                    <RadioButtonEXT Title="级别" TitleMinWidth="44" Content="高" GroupName="D" IsChecked="True"/>
+                    <RadioButtonEXT Title=" " TitleMinWidth="0" Content="中" GroupName="D"/>
+                    <RadioButtonEXT Title=" " TitleMinWidth="0" Content="低" GroupName="D"/>
+                </WrapPanel>
+
+                <TextBlock Margin="0,10,0,4" FontWeight="Bold" Text="操作"/>
+                <WrapPanel>
+                    <ButtonEXT Content="随机选中" Click="Random_Click"/>
+                    <ButtonEXT Content="全部取消" Type="Warn" Click="Clear_Click"/>
+                </WrapPanel>
+                <TextBlock Name="stateText" Margin="0,8,0,0" TextWrapping="Wrap" Opacity="0.85" FontSize="12"
+                           Text="A：　B：　C：　D："/>
+            </StackPanel>
+        </ScrollViewerEXT>
     </Border>
 </Page>

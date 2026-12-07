@@ -32,6 +32,9 @@ using System.Windows.Markup;
 //默认命名空间定义前缀
 [assembly: XmlnsPrefix("http://tindream.github.com/", "w")]
 
+//单元测试需要直接覆盖 internal 的转换器/工具方法（它们在 XAML 里以资源方式使用，界面层测不到逻辑）
+[assembly: InternalsVisibleTo("Paway.WPF.UnitTest")]
+
 // 程序集的版本信息由下列四个值组成: 
 //
 //      主版本

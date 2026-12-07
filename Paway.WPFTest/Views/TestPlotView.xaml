@@ -12,13 +12,27 @@
       DataContext="{Binding TestPlotView, Source={StaticResource Locator}}"
       d:DesignHeight="450" d:DesignWidth="600"
       Title="TestPlotView">
-    <Border BorderBrush="LightGray" Margin="20" Background="{StaticResource ThemeBackground}">
-        <oxy:PlotView x:Name="plotView" Model="{Binding PlotModel}">
-            <oxy:PlotView.ContextMenu>
-                <ContextMenu>
-                    <MenuItem Header="重置" Padding="5" FontSize="15" Command="{Binding Reset}"/>
-                </ContextMenu>
-            </oxy:PlotView.ContextMenu>
-        </oxy:PlotView>
+    <Border BorderBrush="LightGray" Margin="10" Background="{StaticResource ThemeBackground}">
+        <DockPanel Margin="10">
+            <TextBlock DockPanel.Dock="Top" Opacity="0.65" TextWrapping="Wrap"
+                       Text="OxyPlot 折线图：时间轴、均值线注释、图例与缩放/重置（右键菜单也可重置）。"/>
+
+            <WrapPanel DockPanel.Dock="Top" Margin="0,8,0,6">
+                <ButtonEXT Content="刷新数据" Type="Success" Click="Refresh_Click"/>
+                <ButtonEXT Content="重置视图" Click="Reset_Click"/>
+                <ButtonEXT Name="legendBtn" Content="图例：开" Type="Info" Click="Legend_Click"/>
+                <ButtonEXT Content="读取状态" Click="Read_Click"/>
+            </WrapPanel>
+            <TextBlock Name="stateText" DockPanel.Dock="Bottom" Margin="0,4,0,0" Opacity="0.85" FontSize="12"
+                       Text="状态：-"/>
+
+            <oxy:PlotView x:Name="plotView" Model="{Binding PlotModel}">
+                <oxy:PlotView.ContextMenu>
+                    <ContextMenu>
+                        <MenuItem Header="重置" Padding="5" FontSize="15" Command="{Binding Reset}"/>
+                    </ContextMenu>
+                </oxy:PlotView.ContextMenu>
+            </oxy:PlotView>
+        </DockPanel>
     </Border>
 </Page>

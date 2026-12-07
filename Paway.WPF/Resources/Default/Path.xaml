@@ -13,7 +13,7 @@
     <Geometry x:Key="Icon_LeftArrow">M399.399 512.246l292.155-292.16c12.278-12.27 12.278-32.186 0-44.457-12.27-12.278-32.186-12.278-44.457 0l-314.387 314.389c-12.281 12.27-12.281 32.186 0 44.457l314.388 314.388c6.137 6.14 14.183 9.211 22.228 9.211s16.092-3.071 22.228-9.211c12.281-12.27 12.281-32.186 0-44.457l-292.157-292.161z</Geometry>
     <Geometry x:Key="CheckedGeometry">M 0,2 3,5 8,0</Geometry>
     <Style x:Key="PathPointer" TargetType="{x:Type Path}" >
-        <Setter Property="Stretch" Value="Fill" />
+        <Setter Property="Stretch" Value="Uniform" />
         <Setter Property="Height" Value="3" />
         <Setter Property="Fill" Value="{StaticResource ThemeColor}"/>
         <Setter Property="Data" Value="M10,0 0,1 0,2 10,3z"/>
@@ -21,7 +21,7 @@
         <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
     <Style x:Key="PathRect" TargetType="{x:Type Path}" >
-        <Setter Property="Stretch" Value="Fill" />
+        <Setter Property="Stretch" Value="Uniform" />
         <Setter Property="Margin" Value="1" />
         <Setter Property="Stroke" Value="LightGray" />
         <Setter Property="Fill" Value="{StaticResource ThemeColor}"/>
@@ -30,7 +30,7 @@
         <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
     <Style x:Key="PathRound" TargetType="{x:Type Path}" >
-        <Setter Property="Stretch" Value="Fill" />
+        <Setter Property="Stretch" Value="Uniform" />
         <Setter Property="Margin" Value="1" />
         <Setter Property="Stroke" Value="LightGray" />
         <Setter Property="Fill" Value="{StaticResource ThemeColor}"/>
@@ -39,7 +39,7 @@
         <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
     <Style x:Key="PathTriangle" TargetType="{x:Type Path}" >
-        <Setter Property="Stretch" Value="Fill" />
+        <Setter Property="Stretch" Value="Uniform" />
         <Setter Property="Margin" Value="1" />
         <Setter Property="Stroke" Value="LightGray" />
         <Setter Property="Fill" Value="{StaticResource ThemeColor}"/>
@@ -48,7 +48,7 @@
         <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
     <Style x:Key="PathTriangleDown" TargetType="{x:Type Path}" >
-        <Setter Property="Stretch" Value="Fill" />
+        <Setter Property="Stretch" Value="Uniform" />
         <Setter Property="Margin" Value="1" />
         <Setter Property="Stroke" Value="LightGray" />
         <Setter Property="Fill" Value="{StaticResource ThemeColor}"/>
@@ -57,7 +57,7 @@
         <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
     <Style x:Key="PathTriangleRight" TargetType="{x:Type Path}" >
-        <Setter Property="Stretch" Value="Fill" />
+        <Setter Property="Stretch" Value="Uniform" />
         <Setter Property="Margin" Value="1" />
         <Setter Property="Stroke" Value="LightGray" />
         <Setter Property="Fill" Value="{StaticResource ThemeColor}"/>
@@ -85,7 +85,7 @@
         <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
     <Style x:Key="PathQuestion" TargetType="{x:Type Path}" >
-        <Setter Property="Stretch" Value="Fill" />
+        <Setter Property="Stretch" Value="Uniform" />
         <Setter Property="Margin" Value="1" />
         <Setter Property="Width" Value="8" />
         <Setter Property="Fill" Value="Red" />

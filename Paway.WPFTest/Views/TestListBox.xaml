@@ -1,0 +1,45 @@
+﻿<Page x:Class="Paway.Test.TestListBox"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+      xmlns:local="clr-namespace:Paway.Test"
+      xmlns:model="clr-namespace:Paway.Model;assembly=Paway.Model"
+      xmlns:i="http://schemas.microsoft.com/xaml/behaviors" 
+      mc:Ignorable="d" 
+      UseLayoutRounding="True"
+      DataContext="{Binding TestListBox, Source={StaticResource Locator}}"
+      d:DesignHeight="450" d:DesignWidth="600"
+      Title="TestListBox">
+    <Border BorderBrush="LightGray" Margin="10" Background="{StaticResource ThemeBackground}">
+        <DockPanel Margin="10">
+            <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,10,0,0">
+                <ButtonEXT Content="回到顶部" Click="ScrollTop_Click"/>
+                <ButtonEXT Content="滚动到底" Click="ScrollEnd_Click"/>
+                <ButtonEXT Content="自动滚动" Type="Success" Click="AutoScroll_Click"/>
+            </StackPanel>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <ListBoxEXT Height="270" SelectionMode="Extended" BorderThickness="1">
+                    <ListBoxItemEXT Text="选项 1"/>
+                    <ListBoxItemEXT Text="选项 2"/>
+                    <ListBoxItemEXT Text="选项 3"/>
+                    <ListBoxItemEXT Text="选项 4"/>
+                    <ListBoxItemEXT Text="选项 5"/>
+                    <ListBoxItemEXT Text="选项 6"/>
+                    <ListBoxItemEXT Text="选项 7"/>
+                </ListBoxEXT>
+                <!--右侧也加边框：不套边框时内容贴着左侧列表边缘，看起来像溢出到列表外-->
+                <Border Grid.Column="1" Height="270" Margin="10,0,0,0" BorderBrush="LightGray" BorderThickness="1">
+                    <ScrollViewerEXT Name="scroll" Margin="2"
+                                     ScrollBarColor="#FF4C8DFF" VerticalScrollBarVisibility="Auto">
+                        <ItemsControl ItemsSource="{Binding Lines}" Margin="4,2"/>
+                    </ScrollViewerEXT>
+                </Border>
+            </Grid>
+        </DockPanel>
+    </Border>
+</Page>

@@ -45,7 +45,7 @@ namespace Paway.WPF
         /// </summary>
         public static readonly DependencyProperty StretchProperty =
             DependencyProperty.RegisterAttached(nameof(ItemImageStretch), typeof(Stretch), typeof(ListViewEXT),
-            new PropertyMetadata(Stretch.None));
+            new PropertyMetadata(Stretch.Uniform));
 
         /// <summary>
         /// </summary>
@@ -146,7 +146,7 @@ namespace Paway.WPF
         }
         /// <summary>
         /// 背景图片的内容如何拉伸才适合其磁贴
-        /// <para>默认值：None</para>
+        /// <para>默认值：Uniform</para>
         /// </summary>
         [Category("扩展.项图片")]
         [Description("自定义项图片的内容如何拉伸才适合其磁贴")]

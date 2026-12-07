@@ -11,21 +11,35 @@
       DataContext="{Binding TestExpander, Source={StaticResource Locator}}"
       d:DesignHeight="450" d:DesignWidth="600"
       Title="TestExpander">
-    <Border BorderBrush="LightGray" Margin="20" Background="{StaticResource ThemeBackground}">
-        <DockPanel>
-            <ExpanderEXT ExpandDirection="Left" DockPanel.Dock="Left" Header="Left" Padding="5" IsExpanded="True" Width="200">
-                <TextBoxEXT />
-            </ExpanderEXT>
-            <ExpanderEXT ExpandDirection="Right" DockPanel.Dock="Right" Header="Right"  Width="200">
-                <TextBoxEXT/>
-            </ExpanderEXT>
-            <ExpanderEXT ExpandDirection="Up" DockPanel.Dock="Top" Header="Up"  Height="200">
-                <TextBoxEXT />
-            </ExpanderEXT>
-            <ExpanderEXT ExpandDirection="Down" DockPanel.Dock="Bottom" Header="Down" Height="200">
-                <TextBoxEXT />
-            </ExpanderEXT>
-            <Border/>
+    <Border BorderBrush="LightGray" Margin="10" Background="{StaticResource ThemeBackground}">
+        <DockPanel Margin="10">
+            <TextBlock DockPanel.Dock="Top" Opacity="0.65" TextWrapping="Wrap"
+                       Text="ExpanderEXT：四个展开方向、拖动边缘调整大小（MoveResizer）与展开/折叠控制。"/>
+
+            <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,6,0,0">
+                <ButtonEXT Content="全部展开" Click="ExpandAll_Click"/>
+                <ButtonEXT Content="全部折叠" Type="Warn" Click="CollapseAll_Click"/>
+                <ButtonEXT Name="resizerBtn" Content="MoveResizer：是" Type="Info" Click="ToggleResizer_Click"/>
+                <ButtonEXT Content="读取尺寸" Click="Read_Click"/>
+            </StackPanel>
+            <TextBlock Name="stateText" DockPanel.Dock="Bottom" Margin="0,4,0,0" Opacity="0.85" FontSize="12"
+                       Text="尺寸：-"/>
+
+            <DockPanel>
+                <ExpanderEXT Name="expLeft" ExpandDirection="Left" DockPanel.Dock="Left" Header="Left" IsExpanded="True" Width="200">
+                    <TextBoxEXT Water="向左展开的内容"/>
+                </ExpanderEXT>
+                <ExpanderEXT Name="expRight" ExpandDirection="Right" DockPanel.Dock="Right" Header="Right" Width="200">
+                    <TextBoxEXT Water="向右展开的内容"/>
+                </ExpanderEXT>
+                <ExpanderEXT Name="expUp" ExpandDirection="Up" DockPanel.Dock="Top" Header="Up"  Height="200">
+                    <TextBoxEXT Water="向上展开的内容"/>
+                </ExpanderEXT>
+                <ExpanderEXT Name="expDown" ExpandDirection="Down" DockPanel.Dock="Bottom" Header="Down" Height="200">
+                    <TextBoxEXT Water="向下展开的内容"/>
+                </ExpanderEXT>
+                <Label Content="中间" HorizontalContentAlignment="Center" VerticalAlignment="Center"/>
+            </DockPanel>
         </DockPanel>
     </Border>
 </Page>

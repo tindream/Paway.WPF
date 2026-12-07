@@ -28,6 +28,11 @@ namespace Paway.Test
         public TestRadioModel TestRadio => GetModelInstance<TestRadioModel>();
         public TestCheckBoxModel TestCheckBox => GetModelInstance<TestCheckBoxModel>();
         public TestProgressBarModel TestProgressBar => GetModelInstance<TestProgressBarModel>();
+        public TestSliderModel TestSlider => GetModelInstance<TestSliderModel>();
+        public TestCalendarModel TestCalendar => GetModelInstance<TestCalendarModel>();
+        public TestListBoxModel TestListBox => GetModelInstance<TestListBoxModel>();
+        public TestMessageModel TestMessage => GetModelInstance<TestMessageModel>();
+        public TestKeyboardModel TestKeyboard => GetModelInstance<TestKeyboardModel>();
         
         public EmptyModel Empty => GetModelInstance<EmptyModel>(); 
 

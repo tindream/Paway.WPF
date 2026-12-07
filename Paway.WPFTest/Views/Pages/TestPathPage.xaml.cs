@@ -1,19 +1,9 @@
 ﻿using Paway.Helper;
 using Paway.WPF;
 using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading;
-using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
 using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
 using System.Windows.Shapes;
 
 namespace Paway.Test
@@ -27,6 +17,7 @@ namespace Paway.Test
         public TestPathPage()
         {
             InitializeComponent();
+            this.Loaded += (s, e) => Read();
         }
         public override void OnApplyTemplate()
         {
@@ -43,12 +34,33 @@ namespace Paway.Test
                 Width = 28,
             };
         }
+
+        private void Read()
+        {
+            this.stateText.Text = "当前过渡：" + this.transition.TransitionType +
+                                  "　内容：" + (this.transition.Content == this.pathRed ? "红色圆" :
+                                      this.transition.Content == this.pathBlue ? "主题圆" : "其他");
+        }
         private void ButtonEXT_Click(object sender, RoutedEventArgs e)
         {
             var type = (TransitionType)Method.Random((int)TransitionType.Left, (int)TransitionType.Bottom + 1);
             transition.TransitionType = type;
             if (transition.Content != pathBlue) transition.Content = this.pathBlue;
             else transition.Content = this.pathRed;
+            Read();
+        }
+        private void Next_Click(object sender, RoutedEventArgs e)
+        {
+            var next = (int)this.transition.TransitionType + 1;
+            if (next > (int)TransitionType.Rotate) next = (int)TransitionType.None;
+            this.transition.TransitionType = (TransitionType)next;
+            if (this.transition.Content != this.pathBlue) this.transition.Content = this.pathBlue;
+            else this.transition.Content = this.pathRed;
+            Read();
+        }
+        private void Read_Click(object sender, RoutedEventArgs e)
+        {
+            Read();
         }
     }
 }

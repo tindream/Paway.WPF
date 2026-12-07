@@ -20,6 +20,8 @@ namespace Paway.WPF
     {
         private CustomAdorner keyboardAdorner;
         private Window keyboardWindow;
+        /// <summary>打开键盘时记录的宿主窗体：元素卸载后 element.Parent 已经取不到窗体，关闭时必须用这个</summary>
+        private Window keyboardOwner;
         private Rect boxRect;
         private Rect keyboardRect;
         private readonly FrameworkElement element;
@@ -36,6 +38,8 @@ namespace Paway.WPF
             element.GotFocus += Element_GotFocus;
             element.LostFocus -= Element_LostFocus;
             element.LostFocus += Element_LostFocus;
+            element.Unloaded -= Element_Unloaded;
+            element.Unloaded += Element_Unloaded;
             this.element = element;
             this.Keyboard = type;
         }
@@ -81,6 +85,7 @@ namespace Paway.WPF
 
             if (element.Parent(out Window owner) && owner.Content is FrameworkElement content)
             {
+                this.keyboardOwner = owner;
                 if (keyboardType == KeyboardType.Auto && element is TextBoxBase)
                 {
                     Binding binding = BindingOperations.GetBinding(element, TextBox.TextProperty);
@@ -160,7 +165,9 @@ namespace Paway.WPF
                     var y = point.Y + element.ActualHeight + 1;
                     if (content.ActualHeight < keyboardElement.Height + y)
                     {
+                        //下方空间不足，改到输入框上方；输入框本身靠下时上方也放不下，会算出负的顶边把键盘顶出可见区
                         y = point.Y - keyboardElement.Height - 1;
+                        if (y < 0) y = 0;
                     }
                     Canvas.SetLeft(keyboardElement, x);
                     Canvas.SetTop(keyboardElement, y);
@@ -183,7 +190,9 @@ namespace Paway.WPF
                     var y = point.Y + element.ActualHeight + top + 1;
                     if (current.WorkingArea.Height < keyboardWindow.Height + y)
                     {
+                        //同上：改为上方显示时可能越过屏幕顶边，钳制到工作区顶部
                         y = point.Y + top - keyboardWindow.Height - 1;
+                        if (y < current.WorkingArea.Top) y = current.WorkingArea.Top;
                     }
                     keyboardWindow.Left = x;
                     keyboardWindow.Top = y;
@@ -201,6 +210,14 @@ namespace Paway.WPF
         {
             this.CloseKeyboard(sender, e);
         }
+        /// <summary>
+        /// 元素从可视树卸载（切页/关闭）时关闭键盘
+        /// <para>卸载时不会再触发可用的 LostFocus，键盘装饰器会一直留在窗体上盖住新页面</para>
+        /// </summary>
+        private void Element_Unloaded(object sender, RoutedEventArgs e)
+        {
+            this.CloseKeyboard(sender, e);
+        }
         private void Owner_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
         {
             if (sender is IInputElement element)
@@ -214,7 +231,9 @@ namespace Paway.WPF
         }
         private void CloseKeyboard(object sender, RoutedEventArgs e)
         {
-            if (keyboardAdorner != null && element.Parent(out Window owner) && owner.Content is FrameworkElement content)
+            //元素卸载（切页）后 element.Parent 已取不到窗体，用打开时记录的宿主
+            var owner = this.keyboardOwner;
+            if (keyboardAdorner != null && owner != null && owner.Content is FrameworkElement content)
             {
                 owner.PreviewMouseLeftButtonDown -= Owner_PreviewMouseLeftButtonDown;
                 var myAdornerLayer = PMethod.ReloadAdorner(content);
@@ -224,13 +243,14 @@ namespace Paway.WPF
                 keyboardAdorner = null;
                 KeyboardHelper.StopHook();
             }
-            if (keyboardWindow != null && element.Parent(out owner))
+            if (keyboardWindow != null && owner != null)
             {
                 owner.PreviewMouseLeftButtonDown -= Owner_PreviewMouseLeftButtonDown;
                 keyboardWindow.Close();
                 keyboardWindow = null;
                 KeyboardHelper.StopHook();
             }
+            if (keyboardAdorner == null && keyboardWindow == null) this.keyboardOwner = null;
         }
     }
 }

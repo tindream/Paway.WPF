@@ -55,6 +55,14 @@ namespace Paway.Test
             line.DataFieldX = "DateTime";
             line.DataFieldY = "Value";
             line.ItemsSource = plotList;
+            //OxyPlot 2.1 的 IsLegendVisible 只是渲染开关，Legends 为空时不会画出任何图例
+            plotModel.Legends.Add(new OxyPlot.Legends.Legend
+            {
+                LegendPosition = OxyPlot.Legends.LegendPosition.RightTop,
+                LegendPlacement = OxyPlot.Legends.LegendPlacement.Inside,
+                LegendOrientation = OxyPlot.Legends.LegendOrientation.Vertical,
+                LegendTextColor = OxyColors.Black
+            });
             var bottomAxis = plotModel.Axes.FirstOrDefault(c => c.Position == AxisPosition.Bottom);
             bottomAxis.StringFormat = "HH:mm:ss";
             if (plotList.Count > 0)

@@ -14,36 +14,60 @@
         <FrameworkElement x:Key="ProxyElement" DataContext="{Binding}"/>
     </Page.Resources>
     <Border x:Name="Root" BorderBrush="LightGray" Margin="20" Background="{StaticResource ThemeBackground}">
-        <DockPanel>
+        <DockPanel Margin="10">
+            <TextBlock DockPanel.Dock="Top" Opacity="0.65" TextWrapping="Wrap"
+                       Text="DataGridEXT：分页、单元格内嵌 ListViewCustom、表头全选列、列排序与当前单元格回调。"/>
+
             <!--只是将ProxyElement添加到树-->
             <ContentControl Content="{StaticResource ProxyElement}" Visibility="Collapsed"/>
+
+            <!--测试栏（最底部）-->
+            <WrapPanel DockPanel.Dock="Bottom" Margin="0,6,0,0">
+                <ButtonEXT Content="页大小 2" Click="PageSize2_Click"/>
+                <ButtonEXT Content="页大小 5" Click="PageSize5_Click"/>
+                <ButtonEXT Content="页大小 10" Click="PageSize10_Click"/>
+                <ButtonEXT Content="首页" Type="Info" Click="First_Click"/>
+                <ButtonEXT Content="上一页" Type="Info" Click="Prev_Click"/>
+                <ButtonEXT Content="下一页" Type="Info" Click="Next_Click"/>
+                <ButtonEXT Content="末页" Type="Info" Click="Last_Click"/>
+                <ButtonEXT Content="全选切换" Type="Success" Click="SelectAll_Click"/>
+                <ButtonEXT Name="colBtn" Content="选择列：显示" Click="ToggleColumn_Click"/>
+                <ButtonEXT Content="读取" Click="Read_Click"/>
+            </WrapPanel>
+            <TextBlock Name="stateText" DockPanel.Dock="Bottom" Margin="0,4,0,4" Opacity="0.85" FontSize="12"
+                       Text="第 1/1 页"/>
+
             <DataPager DockPanel.Dock="Bottom" Name="dataPager" Margin="0,0,0,3" Source="{Binding PagedList}"/>
-            <DataGridEXT ItemsSource="{Binding PagedList}" SelectionUnit="Cell" Name="datagrid1" BorderThickness="0" GridLinesVisibility="All" HorizontalContentAlignment="Center">
+
+            <DataGridEXT ItemsSource="{Binding PagedList}" SelectionUnit="Cell" Name="datagrid1" BorderThickness="0"
+                         AutoGenerateColumns="False" GridLinesVisibility="All" HorizontalContentAlignment="Center">
                 <i:Interaction.Triggers>
                     <i:EventTrigger EventName="CurrentCellChanged">
                         <i:InvokeCommandAction Command="{Binding CurrentCellCommand}" CommandParameter="{Binding ElementName=datagrid1}"/>
                     </i:EventTrigger>
                 </i:Interaction.Triggers>
                 <DataGridEXT.Columns>
+                    <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="90" IsReadOnly="True"/>
                     <DataGridTemplateColumn Header="List" Width="*">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
-                                <ListViewCustom ItemsSource="{Binding List}" ItemWidthType="OneColumn" ClickMode="Press" SelectedValuePath="Id" SelectedValue="{Binding DataContext.IValue, RelativeSource={RelativeSource AncestorType={x:Type local:TestDataGrid}}}"/>
+                                <!--单元格内 item 一行铺满：OneColumn 会让每项占满整行、行高被撑到上百像素-->
+                                <ListViewCustom ItemsSource="{Binding List}" ItemWidthType="CustomRow" Row="1" ClickMode="Press" SelectedValuePath="Id" SelectedValue="{Binding DataContext.IValue, RelativeSource={RelativeSource AncestorType={x:Type local:TestDataGrid}}}"/>
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
-                    <DataGridTemplateColumn Header="IsSelected" Visibility="{Binding DataContext.IsSelected, Source={StaticResource ProxyElement}, Converter={StaticResource boolToVisible}}">
+                    <DataGridTemplateColumn Header="IsSelected">
                         <DataGridTemplateColumn.HeaderTemplate>
                             <DataTemplate>
                                 <DockPanel>
-                                    <CheckBoxEXT IsChecked="{Binding DataContext.IsSelected, RelativeSource={RelativeSource AncestorType={x:Type local:TestDataGrid}}}" Padding="10,6,4,6" Margin="-8,-10,-2,-10"/>
+                                    <CheckBoxEXT IsChecked="{Binding DataContext.IsSelected, Source={StaticResource ProxyElement}}" Click="HeaderCheck_Click" Padding="10,6,4,6" Margin="-8,-10,-2,-10"/>
                                 </DockPanel>
                             </DataTemplate>
                         </DataGridTemplateColumn.HeaderTemplate>
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
                                 <DockPanel>
-                                    <CheckBoxEXT IsChecked="{Binding IsPressed, UpdateSourceTrigger=PropertyChanged}"/>
+                                    <CheckBoxEXT IsChecked="{Binding IsSelected, UpdateSourceTrigger=PropertyChanged}"/>
                                 </DockPanel>
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>

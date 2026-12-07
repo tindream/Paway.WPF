@@ -27,12 +27,23 @@ namespace Paway.Test
         public double Value
         {
             get { return _value; }
-            set { _value = value; OnPropertyChanged(); }
+            set
+            {
+                if (_value == value) return;
+                _value = value;
+                OnPropertyChanged();
+                //数字框绑的是 SValue：只通知 Value 时，动画/推进改值数字框不会跟着变
+                OnPropertyChanged(nameof(SValue));
+            }
         }
         public string SValue
         {
             get { return _value.ToString(); }
-            set { Value = value.ToDouble(); OnPropertyChanged(); }
+            set
+            {
+                Value = value.ToDouble();
+                OnPropertyChanged();
+            }
         }
         public TestProgressBarModel() { }
     }

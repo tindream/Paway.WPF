@@ -73,7 +73,7 @@ namespace Paway.Test
             if (listView1.SelectedItem is IListViewItem info)
             {
                 Action(info.Text);
-                listView1.SelectedIndex = -1;
+                //listView1.SelectedIndex = -1;
             }
         }
         public override bool Action(string item)
@@ -122,6 +122,21 @@ namespace Paway.Test
                 case "ProgressBar":
                     Frame.Content = ViewModelLocator.GetViewInstance<TestProgressBar>();
                     break;
+                case "Slider":
+                    Frame.Content = ViewModelLocator.GetViewInstance<TestSlider>();
+                    break;
+                case "Calendar":
+                    Frame.Content = ViewModelLocator.GetViewInstance<TestCalendar>();
+                    break;
+                case "ListBox":
+                    Frame.Content = ViewModelLocator.GetViewInstance<TestListBox>();
+                    break;
+                case "消息":
+                    Frame.Content = ViewModelLocator.GetViewInstance<TestMessage>();
+                    break;
+                case "键盘":
+                    Frame.Content = ViewModelLocator.GetViewInstance<TestKeyboard>();
+                    break;
 
                 case "主题":
                     Method.ShowWindow(Config.Window, new ThemeWindow());
@@ -143,6 +158,9 @@ namespace Paway.Test
                     break;
                 case "3D模型":
                     Frame.Content = ViewModelLocator.GetViewInstance<Test3DPage>();
+                    break;
+                case "动画":
+                    Frame.Content = ViewModelLocator.GetViewInstance<TestAnimation>();
                     break;
                 case "Path":
                     Frame.Content = ViewModelLocator.GetViewInstance<TestPathPage>();

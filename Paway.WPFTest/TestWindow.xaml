@@ -8,7 +8,7 @@
            xmlns:model="clr-namespace:Paway.Model;assembly=Paway.Model"
            mc:Ignorable="d"
            DataContext="{Binding TestWindow, Source={StaticResource Locator}}"
-           Title="{Binding Title}" Height="470" Width="800" WindowStartupLocation="CenterScreen" TextPadding="155,0,0,0">
+           Title="{Binding Title}" Height="590" Width="940" WindowStartupLocation="CenterScreen" TextPadding="155,0,0,0">
     <WindowEXT.FunctionBar>
         <WindowFunctionBar>
             <local:TitleContent/>
@@ -46,6 +46,11 @@
             <ListBoxItemEXT Text="Radio"/>
             <ListBoxItemEXT Text="CheckBox"/>
             <ListBoxItemEXT Text="ProgressBar"/>
+            <ListBoxItemEXT Text="Slider"/>
+            <ListBoxItemEXT Text="Calendar"/>
+            <ListBoxItemEXT Text="ListBox"/>
+            <ListBoxItemEXT Text="消息"/>
+            <ListBoxItemEXT Text="键盘"/>
             <ListBoxItemEXT Text="Image"/>
             <ListBoxItemEXT Text="DataGrid"/>
             <ListBoxItemEXT Text="TabControl"/>
