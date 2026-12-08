@@ -7,7 +7,7 @@ namespace Paway.WPF.UnitTest.Infrastructure
 {
     /// <summary>
     /// 专用 WPF UI 线程
-    /// <para>NUnit 的测试线程不是 STA，且每个 fixture 可能换线程；</para>
+    /// <para>xUnit 的测试线程不是 STA，且每个测试都可能换线程；</para>
     /// <para>Application 也只能创建一次，所以所有 WPF 操作统一投递到这一个 STA 线程执行。</para>
     /// </summary>
     internal static class UiThread
@@ -40,7 +40,10 @@ namespace Paway.WPF.UnitTest.Infrastructure
                         //.NET Core 下 ResourceAssembly 必须在 Application 创建前设置，且测试宿主不允许改动；
                         //pack URI 已显式带程序集名，.NET Core 不需要它
 #if NETFRAMEWORK
-                        Application.ResourceAssembly = typeof(UiThread).Assembly;
+                        //xUnit v3 下测试进程本身就是入口程序集（Paway.WPF.UnitTest.exe），
+                        //WPF 已自动把 ResourceAssembly 指向它；此时再赋值会抛"设置之后无法对其进行更改"，所以只在为空时补
+                        if (Application.ResourceAssembly == null)
+                            Application.ResourceAssembly = typeof(UiThread).Assembly;
 #endif
                         //Application 只能在进程内创建一次，且必须活到所有测试结束
                         var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };

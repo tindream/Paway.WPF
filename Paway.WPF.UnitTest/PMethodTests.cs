@@ -1,4 +1,4 @@
-﻿using NUnit.Framework;
+﻿using Xunit;
 using Paway.WPF.UnitTest.Infrastructure;
 using System;
 using System.Collections.Generic;
@@ -14,7 +14,6 @@ namespace Paway.WPF.UnitTest
     /// 可视树查找、校验错误收集、空转一次消息循环。
     /// <para>这些在测试页上只能“看着像对”，边界条件完全看不见。</para>
     /// </summary>
-    [TestFixture]
     public class PMethodTests
     {
         private class Model
@@ -27,7 +26,7 @@ namespace Paway.WPF.UnitTest
             return Keyboard.GetKeyStates(Key.CapsLock) == KeyStates.Toggled;
         }
 
-        [Test]
+        [Fact]
         public void KeyToChar_LettersFollowCapsLock()
         {
             var result = UiThread.Invoke(() =>
@@ -36,11 +35,11 @@ namespace Paway.WPF.UnitTest
                 var info = PMethod.KeyToChar(Key.A);
                 return new object[] { info.Character, expected, info.Printable };
             });
-            Assert.That(result[0], Is.EqualTo(result[1]), "字母大小写应跟随 CapsLock，不能写死");
-            Assert.That(result[2], Is.True);
+            Assert.Equal(result[1], result[0]);  // 字母大小写应跟随 CapsLock，不能写死
+            Assert.True((bool)result[2]);
         }
 
-        [Test]
+        [Fact]
         public void KeyToChar_DigitsAndControlCharacters()
         {
             var chars = UiThread.Invoke(() => new[]
@@ -51,19 +50,19 @@ namespace Paway.WPF.UnitTest
                 PMethod.KeyToChar(Key.Space).Character,
                 PMethod.KeyToChar(Key.Enter).Character
             });
-            Assert.That(chars, Is.EqualTo(new[] { '1', '7', '\t', ' ', '\n' }));
+            Assert.Equal(new[] { '1', '7', '\t', ' ', '\n' }, chars);
         }
 
-        [Test]
+        [Fact]
         public void KeyToChar_NonPrintableKeys()
         {
             var info = UiThread.Invoke(() => PMethod.KeyToChar(Key.F5));
-            Assert.That(info.Printable, Is.False);
-            Assert.That(info.Character, Is.EqualTo('\0'));
-            Assert.That(info.Type, Is.EqualTo(1), "非打印键按类型 1 处理（虚拟键盘不录入）");
+            Assert.False(info.Printable);
+            Assert.Equal('\0', info.Character);
+            Assert.Equal(1, info.Type);  // 非打印键按类型 1 处理（虚拟键盘不录入）
         }
 
-        [Test]
+        [Fact]
         public void KeyToChar_OutOverload_AgreesWithStructResult()
         {
             var result = UiThread.Invoke(() =>
@@ -72,13 +71,13 @@ namespace Paway.WPF.UnitTest
                 var bad = PMethod.KeyToChar(Key.F6, out var none);
                 return new object[] { ok, ch, bad, none };
             });
-            Assert.That(result[0], Is.True);
-            Assert.That(result[1], Is.EqualTo('2'));
-            Assert.That(result[2], Is.False);
-            Assert.That(result[3], Is.EqualTo('\0'), "不可打印时 out 参数应是 \\0 且返回 false");
+            Assert.True((bool)result[0]);
+            Assert.Equal('2', result[1]);
+            Assert.False((bool)result[2]);
+            Assert.Equal('\0', result[3]);  // 不可打印时 out 参数应是 \\0 且返回 false
         }
 
-        [Test]
+        [Fact]
         public void ConvertToWinForms_KeepsKeyAndHandled()
         {
             UiThread.Invoke(() =>
@@ -95,8 +94,8 @@ namespace Paway.WPF.UnitTest
                         Handled = true
                     };
                     var winForms = PMethod.ConvertToWinFormsKeyEventArgs(args);
-                    Assert.That(winForms.KeyCode, Is.EqualTo(System.Windows.Forms.Keys.A));
-                    Assert.That(winForms.Handled, Is.True, "Handled 状态必须同步给 WinForms 事件");
+                    Assert.Equal(System.Windows.Forms.Keys.A, winForms.KeyCode);
+                    Assert.True(winForms.Handled, "Handled 状态必须同步给 WinForms 事件");
                 }
                 finally
                 {
@@ -105,7 +104,7 @@ namespace Paway.WPF.UnitTest
             });
         }
 
-        [Test]
+        [Fact]
         public void Find_SearchesChildrenThenParents()
         {
             UiThread.Invoke(() =>
@@ -121,12 +120,12 @@ namespace Paway.WPF.UnitTest
                 UiThread.Pump(80);
                 try
                 {
-                    Assert.That(PMethod.Find<Border>(textBox, out var byName, "targetBorder"), Is.True);
-                    Assert.That(byName, Is.SameAs(border), "先向下找具名子元素");
-                    Assert.That(PMethod.Parent<Grid>(textBox, out var parent), Is.True);
-                    Assert.That(parent, Is.SameAs(grid), "向上找最近的父级");
-                    Assert.That(PMethod.Child<TextBox>(grid, out var child, "tb"), Is.True);
-                    Assert.That(child, Is.SameAs(textBox));
+                    Assert.True(PMethod.Find<Border>(textBox, out var byName, "targetBorder"));
+                    Assert.Same(border, byName);  // 先向下找具名子元素
+                    Assert.True(PMethod.Parent<Grid>(textBox, out var parent));
+                    Assert.Same(grid, parent);  // 向上找最近的父级
+                    Assert.True(PMethod.Child<TextBox>(grid, out var child, "tb"));
+                    Assert.Same(textBox, child);
                 }
                 finally
                 {
@@ -135,21 +134,21 @@ namespace Paway.WPF.UnitTest
             });
         }
 
-        [Test]
+        [Fact]
         public void Find_MissingOrNull_ReturnsFalse()
         {
             UiThread.Invoke(() =>
             {
                 var grid = new Grid();
                 grid.Children.Add(new Border());
-                Assert.That(PMethod.Find<Border>(null, out var none), Is.False, "null 按未找到处理，不能抛");
-                Assert.That(none, Is.Null);
-                Assert.That(PMethod.Child<Button>(grid, out var button, "nope"), Is.False);
-                Assert.That(button, Is.Null);
+                Assert.False(PMethod.Find<Border>(null, out var none), "null 按未找到处理，不能抛");
+                Assert.Null(none);
+                Assert.False(PMethod.Child<Button>(grid, out var button, "nope"));
+                Assert.Null(button);
             });
         }
 
-        [Test]
+        [Fact]
         public void ValidationError_CollectsErrorsFromVisualChildren()
         {
             UiThread.Invoke(() =>
@@ -171,8 +170,8 @@ namespace Paway.WPF.UnitTest
                             TextBox.TextProperty, "只能是数字", null));
 
                     var errors = PMethod.ValidationError(grid);
-                    Assert.That(errors, Is.EqualTo(new List<string> { "只能是数字" }));
-                    Assert.That(PMethod.ValidationError(textBox), Is.Empty, "实现只扫子级，元素自身的错误不会出现在这里");
+                    Assert.Equal(new List<string> { "只能是数字" }, errors);
+                    Assert.Empty(PMethod.ValidationError(textBox));  // 实现只扫子级，元素自身的错误不会出现在这里
                 }
                 finally
                 {
@@ -181,7 +180,7 @@ namespace Paway.WPF.UnitTest
             });
         }
 
-        [Test]
+        [Fact]
         public void ValidationError_Generic_ReturnsTrueWhenValueOrElementPresent()
         {
             UiThread.Invoke(() =>
@@ -195,9 +194,8 @@ namespace Paway.WPF.UnitTest
                 UiThread.Pump(80);
                 try
                 {
-                    Assert.That(PMethod.ValidationError(grid, new Model { Name = "abc" }, "Name", "姓名"), Is.True);
-                    Assert.That(PMethod.ValidationError(grid, new Model(), "Other", "其它"), Is.True,
-                        "找不到 tb+name 控件时没有可拦下的错误，返回 true");
+                    Assert.True(PMethod.ValidationError(grid, new Model { Name = "abc" }, "Name", "姓名"));
+                    Assert.True(PMethod.ValidationError(grid, new Model(), "Other", "其它"), "找不到 tb+name 控件时没有可拦下的错误，返回 true");
                 }
                 finally
                 {
@@ -206,13 +204,13 @@ namespace Paway.WPF.UnitTest
             });
         }
 
-        [Test]
+        [Fact]
         public void ValidationError_Null_Throws()
         {
             Assert.Throws<ArgumentNullException>(() => UiThread.Invoke(() => PMethod.ValidationError(null)));
         }
 
-        [Test]
+        [Fact]
         public void DoEvents_RunsQueuedDispatcherWork()
         {
             var ran = UiThread.Invoke(() =>
@@ -222,7 +220,7 @@ namespace Paway.WPF.UnitTest
                 PMethod.DoEvents();
                 return flag;
             });
-            Assert.That(ran, Is.True, "DoEvents 应把已排队的消息跑完");
+            Assert.True(ran, "DoEvents 应把已排队的消息跑完");
         }
     }
 }

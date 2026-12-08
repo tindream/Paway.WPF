@@ -1,4 +1,4 @@
-﻿using NUnit.Framework;
+﻿using Xunit;
 using System;
 
 namespace Paway.WPF.UnitTest
@@ -8,7 +8,6 @@ namespace Paway.WPF.UnitTest
     /// <para>界面上大量 Visibility/IsEnabled 绑定都落到这几个 Test 上，边界（null、DBNull、</para>
     /// <para>枚举位运算、多值分隔）必须逐个锁住。</para>
     /// </summary>
-    [TestFixture]
     public class ValueComparerTests
     {
         [Flags]
@@ -21,116 +20,124 @@ namespace Paway.WPF.UnitTest
         }
 
         #region ValueToTrue
-        [Test]
+        [Fact]
         public void EqualTo_NullAndDbNullAreFalse()
         {
-            Assert.That(ValueToTrue.Test(null, 1), Is.False);
-            Assert.That(ValueToTrue.Test(DBNull.Value, 1), Is.False);
+            Assert.False(ValueToTrue.Test(null, 1));
+            Assert.False(ValueToTrue.Test(DBNull.Value, 1));
         }
 
-        [TestCase(1, 1, true)]
-        [TestCase(2, 1, false)]
+        [Theory]
+        [InlineData(1, 1, true)]
+        [InlineData(2, 1, false)]
         public void EqualTo_ComparesEnumByValue(int value, int parameter, bool expected)
         {
-            Assert.That(ValueToTrue.Test((DayOfWeek)value, parameter), Is.EqualTo(expected));
+            Assert.Equal(expected, ValueToTrue.Test((DayOfWeek)value, parameter));
         }
 
-        [TestCase("5", 5, true)]
-        [TestCase(5, 5, true)]
-        [TestCase("5", 6, false)]
+        [Theory]
+        [InlineData("5", 5, true)]
+        [InlineData(5, 5, true)]
+        [InlineData("5", 6, false)]
         public void EqualTo_ComparesPlainValueByText(object value, object parameter, bool expected)
         {
-            Assert.That(ValueToTrue.Test(value, parameter), Is.EqualTo(expected));
+            Assert.Equal(expected, ValueToTrue.Test(value, parameter));
         }
         #endregion
 
         #region ValueThanToTrue / ValueLessToTrue
-        [TestCase(5d, 3, true)]
-        [TestCase(3d, 5, false)]
-        [TestCase(5d, 5, false)]
+        [Theory]
+        [InlineData(5d, 3, true)]
+        [InlineData(3d, 5, false)]
+        [InlineData(5d, 5, false)]
         public void GreaterThan_ComparesNumbers(double value, object parameter, bool expected)
         {
-            Assert.That(ValueThanToTrue.Test(value, parameter), Is.EqualTo(expected));
+            Assert.Equal(expected, ValueThanToTrue.Test(value, parameter));
         }
 
-        [Test]
+        [Fact]
         public void GreaterThan_NullIsFalse()
         {
-            Assert.That(ValueThanToTrue.Test(null, 0), Is.False);
-            Assert.That(ValueThanToTrue.Test(DBNull.Value, 0), Is.False);
+            Assert.False(ValueThanToTrue.Test(null, 0));
+            Assert.False(ValueThanToTrue.Test(DBNull.Value, 0));
         }
 
-        [TestCase(DayOfWeek.Monday, 0, true)]
-        [TestCase(DayOfWeek.Monday, 1, false)]
+        [Theory]
+        [InlineData(DayOfWeek.Monday, 0, true)]
+        [InlineData(DayOfWeek.Monday, 1, false)]
         public void GreaterThan_ComparesEnumByValue(DayOfWeek value, int parameter, bool expected)
         {
-            Assert.That(ValueThanToTrue.Test(value, parameter), Is.EqualTo(expected));
+            Assert.Equal(expected, ValueThanToTrue.Test(value, parameter));
         }
 
-        [TestCase(3d, 5, true)]
-        [TestCase(5d, 3, false)]
-        [TestCase(5d, 5, false)]
+        [Theory]
+        [InlineData(3d, 5, true)]
+        [InlineData(5d, 3, false)]
+        [InlineData(5d, 5, false)]
         public void LessThan_ComparesNumbers(double value, object parameter, bool expected)
         {
-            Assert.That(ValueLessToTrue.Test(value, parameter), Is.EqualTo(expected));
+            Assert.Equal(expected, ValueLessToTrue.Test(value, parameter));
         }
 
-        [Test]
+        [Fact]
         public void LessThan_NullIsFalse()
         {
-            Assert.That(ValueLessToTrue.Test(null, 0), Is.False);
+            Assert.False(ValueLessToTrue.Test(null, 0));
         }
         #endregion
 
         #region ValueUnionToTrue
-        [TestCase(Flag.A | Flag.C, 2, false)]
-        [TestCase(Flag.A, 3, true)]
-        [TestCase(Flag.B, 3, true)]
+        [Theory]
+        [InlineData(Flag.A | Flag.C, 2, false)]
+        [InlineData(Flag.A, 3, true)]
+        [InlineData(Flag.B, 3, true)]
         public void Union_TrueWhenAnyBitMatches(Flag value, int parameter, bool expected)
         {
-            Assert.That(ValueUnionToTrue.Test(value, parameter), Is.EqualTo(expected));
+            Assert.Equal(expected, ValueUnionToTrue.Test(value, parameter));
         }
 
-        [Test]
+        [Fact]
         public void Union_NullAndNonEnumAreFalse()
         {
-            Assert.That(ValueUnionToTrue.Test(null, 1), Is.False);
-            Assert.That(ValueUnionToTrue.Test(5, 1), Is.False, "非枚举值不参与并集判定");
+            Assert.False(ValueUnionToTrue.Test(null, 1));
+            Assert.False(ValueUnionToTrue.Test(5, 1), "非枚举值不参与并集判定");
         }
         #endregion
 
         #region ValueMoreToTrue
-        [TestCase(Flag.A | Flag.B | Flag.C, 3, true)]
-        [TestCase(Flag.A, 3, false)]
+        [Theory]
+        [InlineData(Flag.A | Flag.B | Flag.C, 3, true)]
+        [InlineData(Flag.A, 3, false)]
         public void More_TrueOnlyWhenAllBitsPresent(Flag value, int parameter, bool expected)
         {
-            Assert.That(ValueMoreToTrue.Test(value, parameter), Is.EqualTo(expected));
+            Assert.Equal(expected, ValueMoreToTrue.Test(value, parameter));
         }
 
-        [Test]
+        [Fact]
         public void More_NonEnumSplitsMultiValueParameter()
         {
-            Assert.That(ValueMoreToTrue.Test("a|b", "b"), Is.True);
-            Assert.That(ValueMoreToTrue.Test("abc", "bc"), Is.True, "单值参数走包含判断");
-            Assert.That(ValueMoreToTrue.Test("abc", "zz"), Is.False);
-            Assert.That(ValueMoreToTrue.Test(null, "b"), Is.False);
+            Assert.True(ValueMoreToTrue.Test("a|b", "b"));
+            Assert.True(ValueMoreToTrue.Test("abc", "bc"), "单值参数走包含判断");
+            Assert.False(ValueMoreToTrue.Test("abc", "zz"));
+            Assert.False(ValueMoreToTrue.Test(null, "b"));
         }
         #endregion
 
         #region ValueToMoreTrue
-        [TestCase(Flag.A | Flag.B, 3, true)]
-        [TestCase(Flag.A | Flag.B, 1, false)]
+        [Theory]
+        [InlineData(Flag.A | Flag.B, 3, true)]
+        [InlineData(Flag.A | Flag.B, 1, false)]
         public void ToMore_TrueWhenParameterIsSubsetOfValue(Flag value, int parameter, bool expected)
         {
-            Assert.That(ValueToMoreTrue.Test(value, parameter), Is.EqualTo(expected));
+            Assert.Equal(expected, ValueToMoreTrue.Test(value, parameter));
         }
 
-        [Test]
+        [Fact]
         public void ToMore_NonEnumComparesText()
         {
-            Assert.That(ValueToMoreTrue.Test("5", "5"), Is.True);
-            Assert.That(ValueToMoreTrue.Test("5", "6"), Is.False);
-            Assert.That(ValueToMoreTrue.Test(null, "5"), Is.False);
+            Assert.True(ValueToMoreTrue.Test("5", "5"));
+            Assert.False(ValueToMoreTrue.Test("5", "6"));
+            Assert.False(ValueToMoreTrue.Test(null, "5"));
         }
         #endregion
     }

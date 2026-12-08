@@ -1,4 +1,4 @@
-﻿using NUnit.Framework;
+﻿using Xunit;
 using Paway.WPF.UnitTest.Infrastructure;
 using System;
 using System.Collections.Generic;
@@ -10,51 +10,50 @@ namespace Paway.WPF.UnitTest
     /// 与 WeakEventSource（弱引用事件源：去重、异常隔离）。
     /// 它们被所有扩展控件和主题对象共用，出问题会表现为“按钮失效”“主题不刷新”，很难从界面定位。
     /// </summary>
-    [TestFixture]
     public class InternalInfrastructureTests
     {
-        [Test]
+        [Fact]
         public void RelayCommand_ExecutesWithParameter()
         {
             var calls = new List<string>();
             var command = new RelayCommand(p => calls.Add("exec:" + p));
             command.Execute("ok");
-            Assert.That(calls, Is.EqualTo(new List<string> { "exec:ok" }));
+            Assert.Equal(new List<string> { "exec:ok" }, calls);
         }
 
-        [Test]
+        [Fact]
         public void RelayCommand_CanExecuteWithoutPredicate_IsAlwaysTrue()
         {
             var command = new RelayCommand(p => { });
-            Assert.That(command.CanExecute("anything"), Is.True);
-            Assert.That(command.CanExecute(null), Is.True);
+            Assert.True(command.CanExecute("anything"));
+            Assert.True(command.CanExecute(null));
         }
 
-        [Test]
+        [Fact]
         public void RelayCommand_CanExecuteUsesPredicate()
         {
             var command = new RelayCommand(p => { }, p => (string)p != "no");
-            Assert.That(command.CanExecute("ok"), Is.True);
-            Assert.That(command.CanExecute("no"), Is.False);
+            Assert.True(command.CanExecute("ok"));
+            Assert.False(command.CanExecute("no"));
         }
 
-        [Test]
+        [Fact]
         public void RelayCommand_NullExecute_Throws()
         {
             Assert.Throws<ArgumentNullException>(() => new RelayCommand(null));
         }
 
-        [Test]
+        [Fact]
         public void RelayCommand_Generic_PassesTypedParameter()
         {
             var received = 0;
             var command = new RelayCommand<int>(p => received = p);
             command.Execute(7);
-            Assert.That(received, Is.EqualTo(7));
-            Assert.That(command.CanExecute(7), Is.True);
+            Assert.Equal(7, received);
+            Assert.True(command.CanExecute(7));
         }
 
-        [Test]
+        [Fact]
         public void WeakEventSource_RaisesToSubscriber()
         {
             var hits = new List<int>();
@@ -62,10 +61,10 @@ namespace Paway.WPF.UnitTest
             var source = new WeakEventSource<int>();
             source.Subscribe(handler);
             source.Raise(3);
-            Assert.That(hits, Is.EqualTo(new List<int> { 3 }));
+            Assert.Equal(new List<int> { 3 }, hits);
         }
 
-        [Test]
+        [Fact]
         public void WeakEventSource_DuplicateSubscribe_InvokesOnce()
         {
             var count = 0;
@@ -74,10 +73,10 @@ namespace Paway.WPF.UnitTest
             source.Subscribe(handler);
             source.Subscribe(handler);
             source.Raise(2);
-            Assert.That(count, Is.EqualTo(2), "同一实例重复订阅只应回调一次");
+            Assert.Equal(2, count);  // 同一实例重复订阅只应回调一次
         }
 
-        [Test]
+        [Fact]
         public void WeakEventSource_SubscriberException_DoesNotBreakOthers()
         {
             var hits = 0;
@@ -86,16 +85,17 @@ namespace Paway.WPF.UnitTest
             var source = new WeakEventSource<int>();
             source.Subscribe(normal);
             source.Subscribe(boom);
-            Assert.DoesNotThrow(() => source.Raise(1), "单个订阅者异常不能中断其余订阅者");
-            Assert.That(hits, Is.EqualTo(100));
+            //xUnit 没有 DoesNotThrow，用 Record.Exception 收住再断言为空
+            Assert.True(Record.Exception(() => source.Raise(1)) == null, "单个订阅者异常不能中断其余订阅者");
+            Assert.Equal(100, hits);
         }
 
-        [Test]
+        [Fact]
         public void WeakEventSource_NullHandler_IsIgnored()
         {
             var source = new WeakEventSource<int>();
             source.Subscribe(null);
-            Assert.DoesNotThrow(() => source.Raise(1));
+            Assert.Null(Record.Exception(() => source.Raise(1)));
         }
     }
 }

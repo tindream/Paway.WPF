@@ -185,7 +185,7 @@ namespace Paway.WPF
         /// <summary>
         /// BitmapSource保存到文件
         /// </summary>
-        public static void Save(this BitmapSource bitmapSource, string fileName, int quality = 70)
+        public static void Save(this BitmapSource bitmapSource, string fileName, int quality = 90)
         {
             using (var fileStream = new FileStream(fileName, FileMode.Create))
             {

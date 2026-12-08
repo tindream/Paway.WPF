@@ -1,4 +1,4 @@
-﻿using NUnit.Framework;
+﻿using Xunit;
 using Paway.WPF.UnitTest.Infrastructure;
 using System;
 using System.Collections.Generic;
@@ -13,7 +13,6 @@ namespace Paway.WPF.UnitTest
     /// 动画辅助断言
     /// <para>动画在界面上一闪而过，方向、复位、事件次数、变换复用都只能靠断言判断</para>
     /// </summary>
-    [TestFixture]
     public class AnimationHelperTests
     {
         /// <summary>短动画：用于验证结束值</summary>
@@ -129,7 +128,7 @@ namespace Paway.WPF.UnitTest
         }
 
         #region 淡入淡出
-        [Test]
+        [Fact]
         public void FadeIn_StartsTransparent()
         {
             var mid = Run(element =>
@@ -138,10 +137,11 @@ namespace Paway.WPF.UnitTest
                 UiThread.Pump(FadeMid);
                 return element.Opacity;
             });
-            Assert.That(mid, Is.GreaterThan(0).And.LessThan(1), "渐入中途应处于半透明");
+            Assert.True(mid > 0);
+            Assert.True(mid < 1);  // 渐入中途应处于半透明
         }
 
-        [Test]
+        [Fact]
         public void FadeIn_EndsOpaque()
         {
             var end = Run(element =>
@@ -150,10 +150,10 @@ namespace Paway.WPF.UnitTest
                 UiThread.Pump(800);
                 return element.Opacity;
             });
-            Assert.That(end, Is.EqualTo(1).Within(0.001));
+            Assert.Equal(1, end, 0.001);
         }
 
-        [Test]
+        [Fact]
         public void FadeOut_FadesThenResets()
         {
             //FadeOut 播完撤掉动画时钟，Opacity 回到本地值 1（元素本身不被移除，由界面决定隐藏）
@@ -163,7 +163,8 @@ namespace Paway.WPF.UnitTest
                 UiThread.Pump(FadeMid);
                 return element.Opacity;
             });
-            Assert.That(mid, Is.LessThan(1).And.GreaterThanOrEqualTo(0), "渐出中途应已变淡");
+            Assert.True(mid < 1);
+            Assert.True(mid >= 0);  // 渐出中途应已变淡
 
             var end = Run(element =>
             {
@@ -171,12 +172,12 @@ namespace Paway.WPF.UnitTest
                 UiThread.Pump(800);
                 return element.Opacity;
             });
-            Assert.That(end, Is.EqualTo(1).Within(0.001), "复位是既有约定：动画结束撤时钟，属性回到本地值");
+            Assert.Equal(1, end, 0.001);  // 复位是既有约定：动画结束撤时钟，属性回到本地值
         }
         #endregion
 
         #region 位移 / 缩放
-        [Test]
+        [Fact]
         public void SlideInTypes_MoveFromExpectedSide()
         {
             var samples = new Dictionary<TransitionType, double[]>();
@@ -185,13 +186,13 @@ namespace Paway.WPF.UnitTest
                 samples[type] = Run(element => StartOffset(element, type, type == TransitionType.Left || type == TransitionType.Right));
             }
 
-            Assert.That(samples[TransitionType.Left][0], Is.EqualTo(-samples[TransitionType.Left][1]).Within(1), "Left 应从左侧（-宽）滑入");
-            Assert.That(samples[TransitionType.Right][0], Is.EqualTo(samples[TransitionType.Right][1]).Within(1), "Right 应从右侧（+宽）滑入");
-            Assert.That(samples[TransitionType.Top][0], Is.EqualTo(-samples[TransitionType.Top][1]).Within(1), "Top 应从顶部（-高）滑入");
-            Assert.That(samples[TransitionType.Bottom][0], Is.EqualTo(samples[TransitionType.Bottom][1]).Within(1), "Bottom 应从底部（+高）滑入");
+            Assert.Equal(-samples[TransitionType.Left][1], samples[TransitionType.Left][0], 1.0);  // Left 应从左侧（-宽）滑入
+            Assert.Equal(samples[TransitionType.Right][1], samples[TransitionType.Right][0], 1.0);  // Right 应从右侧（+宽）滑入
+            Assert.Equal(-samples[TransitionType.Top][1], samples[TransitionType.Top][0], 1.0);  // Top 应从顶部（-高）滑入
+            Assert.Equal(samples[TransitionType.Bottom][1], samples[TransitionType.Bottom][0], 1.0);  // Bottom 应从底部（+高）滑入
         }
 
-        [Test]
+        [Fact]
         public void SlideOutTypes_MoveTowardExpectedSide()
         {
             var samples = new Dictionary<TransitionType, double[]>();
@@ -200,27 +201,29 @@ namespace Paway.WPF.UnitTest
                 samples[type] = Run(element => SampleOutward(element, type, type == TransitionType.ToLeft || type == TransitionType.ToRight));
             }
 
-            Assert.That(samples[TransitionType.ToLeft][0], Is.LessThan(0), "ToLeft 应朝左滑出");
-            Assert.That(samples[TransitionType.ToRight][0], Is.GreaterThan(0), "ToRight 应朝右滑出");
-            Assert.That(samples[TransitionType.ToTop][0], Is.LessThan(0), "ToTop 应朝上滑出");
-            Assert.That(samples[TransitionType.ToBottom][0], Is.GreaterThan(0), "ToBottom 应朝下滑出");
-            Assert.That(Math.Abs(samples[TransitionType.ToLeft][0]), Is.LessThanOrEqualTo(samples[TransitionType.ToLeft][1]), "位移不应超过自身宽度");
-            Assert.That(Math.Abs(samples[TransitionType.ToBottom][0]), Is.LessThanOrEqualTo(samples[TransitionType.ToBottom][1]), "位移不应超过自身高度");
+            Assert.True((samples[TransitionType.ToLeft][0]) < 0, "ToLeft 应朝左滑出");
+            Assert.True((samples[TransitionType.ToRight][0]) > 0, "ToRight 应朝右滑出");
+            Assert.True((samples[TransitionType.ToTop][0]) < 0, "ToTop 应朝上滑出");
+            Assert.True((samples[TransitionType.ToBottom][0]) > 0, "ToBottom 应朝下滑出");
+            Assert.True((Math.Abs(samples[TransitionType.ToLeft][0])) <= samples[TransitionType.ToLeft][1], "位移不应超过自身宽度");
+            Assert.True((Math.Abs(samples[TransitionType.ToBottom][0])) <= samples[TransitionType.ToBottom][1], "位移不应超过自身高度");
         }
 
-        [Test]
+        [Fact]
         public void ScanTypes_ScaleAlongAxis()
         {
             var x = Run(element => SampleScale(element, TransitionType.ScanX));
             var y = Run(element => SampleScale(element, TransitionType.ScanY));
 
-            Assert.That(x, Is.GreaterThan(0).And.LessThan(1), "ScanX 应朝横向展开");
-            Assert.That(y, Is.GreaterThan(0).And.LessThan(1), "ScanY 应朝纵向展开");
+            Assert.True(x > 0);
+            Assert.True(x < 1);  // ScanX 应朝横向展开
+            Assert.True(y > 0);
+            Assert.True(y < 1);  // ScanY 应朝纵向展开
         }
         #endregion
 
         #region 复位 / 事件 / 变换复用
-        [Test]
+        [Fact]
         public void SlideAnimation_ResetsAfterCompleted()
         {
             //iReset=true 时动画结束会撤掉时钟，属性应回到基准值而不是停在终点
@@ -231,10 +234,10 @@ namespace Paway.WPF.UnitTest
                 var translate = Translate(element);
                 return translate == null ? double.NaN : translate.X;
             });
-            Assert.That(offset, Is.EqualTo(0).Within(0.5), "滑出动画结束后应复位，否则下次切换会从错误位置开始");
+            Assert.Equal(0, offset, 0.5);  // 滑出动画结束后应复位，否则下次切换会从错误位置开始
         }
 
-        [Test]
+        [Fact]
         public void CompletedEvent_IsRaisedOnce()
         {
             var count = Run(element =>
@@ -246,10 +249,10 @@ namespace Paway.WPF.UnitTest
                 return raised;
             });
 
-            Assert.That(count, Is.EqualTo(1), "一次动画只应抛一次 Completed，否则界面会被重复通知");
+            Assert.Equal(1, count);  // 一次动画只应抛一次 Completed，否则界面会被重复通知
         }
 
-        [Test]
+        [Fact]
         public void RepeatedSlide_MustNotAccumulateTransforms()
         {
             var counts = Run(element =>
@@ -267,13 +270,13 @@ namespace Paway.WPF.UnitTest
                 return new[] { translateCount, totalChildren };
             });
 
-            Assert.That(counts[0], Is.EqualTo(1), "同一元素反复播放平移动画只应复用一个 TranslateTransform");
-            Assert.That(counts[1], Is.LessThanOrEqualTo(2), "TransformGroup 子项不应随播放次数增长");
+            Assert.Equal(1, counts[0]);  // 同一元素反复播放平移动画只应复用一个 TranslateTransform
+            Assert.True((counts[1]) <= 2, "TransformGroup 子项不应随播放次数增长");
         }
         #endregion
 
         #region 附加属性
-        [Test]
+        [Fact]
         public void AnimationValue_NotPlayedBeforeLoaded()
         {
             var result = UiThread.Invoke(() =>
@@ -284,11 +287,11 @@ namespace Paway.WPF.UnitTest
                 return new { Opacity = element.Opacity, Animating = element.HasAnimatedProperties };
             });
 
-            Assert.That(result.Opacity, Is.EqualTo(1).Within(0.001), "元素未加载时不应提前执行动画");
-            Assert.That(result.Animating, Is.False, "未加载时不应挂动画时钟");
+            Assert.Equal(1, result.Opacity, 0.001);  // 元素未加载时不应提前执行动画
+            Assert.False(result.Animating, "未加载时不应挂动画时钟");
         }
 
-        [Test]
+        [Fact]
         public void AnimationValue_PlaysImmediatelyWhenLoaded()
         {
             var animating = UiThread.Invoke(() =>
@@ -303,7 +306,7 @@ namespace Paway.WPF.UnitTest
                 return result;
             });
 
-            Assert.That(animating, Is.True, "元素已加载时设置动画类型应立即播放");
+            Assert.True(animating, "元素已加载时设置动画类型应立即播放");
         }
         #endregion
     }

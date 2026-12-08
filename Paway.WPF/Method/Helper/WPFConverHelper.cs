@@ -121,6 +121,21 @@ namespace Paway.WPF
                 return new System.Drawing.Icon(stream, new System.Drawing.Size(64, 64));
             }
         }
+        /// <summary>
+        /// 从Resource文件读取Bitmap
+        /// </summary>
+        public static System.Drawing.Bitmap ToBitmap(this Uri uri)
+        {
+            var resource = Application.GetResourceStream(uri);
+            if (resource?.Stream == null) return null;
+            using (var stream = resource.Stream)
+            using (var ms = new MemoryStream())
+            {
+                stream.CopyTo(ms);
+                ms.Position = 0;
+                return new System.Drawing.Bitmap(ms);
+            }
+        }
 
         #endregion
 

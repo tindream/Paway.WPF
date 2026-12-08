@@ -6,7 +6,12 @@
     <UseWindowsForms>true</UseWindowsForms>
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
-    <LangVersion>7.3</LangVersion>
+    <!--xUnit.net v3 的测试工程必须是可执行程序：v3 runner 自带入口点，测试进程就是本程序集-->
+    <OutputType>Exe</OutputType>
+    <!--xunit.v3 4.x 走 Microsoft.Testing.Platform v2；.NET 9 SDK 的 dotnet test 默认仍用 VSTest，
+        VSTest 适配器在 net48 上会漏发现用例（Paway.Forms 侧实测 239/529），这里同样显式切到 MTP-->
+    <TestingPlatformDotnetTestSupport>true</TestingPlatformDotnetTestSupport>
+    <LangVersion>latest</LangVersion>
     <AssemblyName>Paway.WPF.UnitTest</AssemblyName>
     <RootNamespace>Paway.WPF.UnitTest</RootNamespace>
     <PlatformTarget>AnyCPU</PlatformTarget>
@@ -14,13 +19,17 @@
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
     <!--清楚语言目录-->
     <SatelliteResourceLanguages>none</SatelliteResourceLanguages>
-    <NoWarn>$(NoWarn);NU1701;NU1900;MSB3277;NETSDK1135;IDE0130</NoWarn>
+    <NoWarn>$(NoWarn);NU1701;NU1900;MSB3277;NETSDK1135;IDE0130;xUnit1051</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
-    <PackageReference Include="NUnit" Version="3.12.0" />
-    <PackageReference Include="NUnit3TestAdapter" Version="3.15.1" />
+    <!--与 Paway.Forms 的 Paway.UnitTest 统一到 xUnit v3（NUnit 已整体迁出）-->
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
+    <PackageReference Include="xunit.v3" Version="4.0.4" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="4.0.2">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
     <!--转换/校验断言需要直接用 Paway.Helper 的枚举与扩展方法-->
     <PackageReference Include="Paway.Helper" Version="2.8.2" />
   </ItemGroup>

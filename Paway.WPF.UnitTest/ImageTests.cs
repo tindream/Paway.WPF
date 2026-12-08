@@ -1,4 +1,4 @@
-﻿using NUnit.Framework;
+﻿using Xunit;
 using Paway.WPF.UnitTest.Infrastructure;
 using System;
 using System.Globalization;
@@ -14,20 +14,18 @@ namespace Paway.WPF.UnitTest
     /// 图片处理断言
     /// <para>加载/保存/取像素/多状态图片解析都在后台代码里完成，界面只能看出"有没有图"</para>
     /// </summary>
-    [TestFixture]
-    public class ImageTests
+    public class ImageTests : IDisposable
     {
-        private string dir;
+        private readonly string dir;
 
-        [SetUp]
-        public void CreateDirectory()
+        //xUnit 没有 SetUp/TearDown：构造函数等价于"每个测试前"，Dispose 等价于"每个测试后"
+        public ImageTests()
         {
             dir = Path.Combine(Path.GetTempPath(), "paway-wpf-tests", Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(dir);
         }
 
-        [TearDown]
-        public void DeleteDirectory()
+        public void Dispose()
         {
             try
             {
@@ -54,7 +52,7 @@ namespace Paway.WPF.UnitTest
                 && Math.Abs(actual.B - expected.B) <= tolerance;
         }
 
-        [Test]
+        [Fact]
         public void BitmapToSource_AndBack_KeepSizeAndPixels()
         {
             var color = Drawing.Color.FromArgb(200, 30, 40);
@@ -87,16 +85,16 @@ namespace Paway.WPF.UnitTest
                 }
             });
 
-            Assert.That(result.Width, Is.EqualTo(16));
-            Assert.That(result.Height, Is.EqualTo(8));
-            Assert.That(Near(result.Pixel, Color.FromRgb(200, 30, 40)), Is.True, "PixelColor 应正确解析 BGRA/BGR32 通道");
+            Assert.Equal(16, result.Width);
+            Assert.Equal(8, result.Height);
+            Assert.True(Near(result.Pixel, Color.FromRgb(200, 30, 40)), "PixelColor 应正确解析 BGRA/BGR32 通道");
 
-            Assert.That(result.BackWidth, Is.EqualTo(16));
-            Assert.That(result.BackHeight, Is.EqualTo(8));
-            Assert.That(Near(result.BackColor, Color.FromRgb(200, 30, 40)), Is.True);
+            Assert.Equal(16, result.BackWidth);
+            Assert.Equal(8, result.BackHeight);
+            Assert.True(Near(result.BackColor, Color.FromRgb(200, 30, 40)));
         }
 
-        [Test]
+        [Fact]
         public void SaveAndReload_RoundTripsThroughPng()
         {
             var sourceFile = CreatePng("source.png", Drawing.Color.FromArgb(255, 10, 220, 30), 24, 12);
@@ -116,24 +114,24 @@ namespace Paway.WPF.UnitTest
                 };
             });
 
-            Assert.That(result.Exists, Is.True);
-            Assert.That(result.Width, Is.EqualTo(24));
-            Assert.That(result.Height, Is.EqualTo(12));
-            Assert.That(Near(result.Pixel, Color.FromRgb(10, 220, 30)), Is.True, "PNG 无损，颜色应一致");
+            Assert.True(result.Exists);
+            Assert.Equal(24, result.Width);
+            Assert.Equal(12, result.Height);
+            Assert.True(Near(result.Pixel, Color.FromRgb(10, 220, 30)), "PNG 无损，颜色应一致");
         }
 
-        [Test]
+        [Fact]
         public void BufferToSource_DecodesPngBytes()
         {
             var file = CreatePng("buffer.png", Drawing.Color.FromArgb(255, 1, 2, 3), 9, 7);
             var buffer = File.ReadAllBytes(file);
 
             var source = UiThread.Invoke(() => buffer.ToSource());
-            Assert.That(source.PixelWidth, Is.EqualTo(9));
-            Assert.That(source.PixelHeight, Is.EqualTo(7));
+            Assert.Equal(9, source.PixelWidth);
+            Assert.Equal(7, source.PixelHeight);
         }
 
-        [Test]
+        [Fact]
         public void ToSource_PassesBitmapSourceThrough()
         {
             var size = UiThread.Invoke(() =>
@@ -143,11 +141,11 @@ namespace Paway.WPF.UnitTest
                 //BitmapSource 是 Freezable，属性只能在所属线程读取
                 return new[] { result.PixelWidth, result.PixelHeight };
             });
-            Assert.That(size[0], Is.EqualTo(4));
-            Assert.That(size[1], Is.EqualTo(4));
+            Assert.Equal(4, size[0]);
+            Assert.Equal(4, size[1]);
         }
 
-        [Test]
+        [Fact]
         public void PixelColor_OutOfRangeIsTransparent()
         {
             var color = UiThread.Invoke(() =>
@@ -156,17 +154,17 @@ namespace Paway.WPF.UnitTest
                 return new[] { source.PixelColor(-1, 0), source.PixelColor(4, 0), source.PixelColor(0, -1), source.PixelColor(0, 4) };
             });
 
-            foreach (var item in color) Assert.That(item, Is.EqualTo(Colors.Transparent));
+            foreach (var item in color) Assert.Equal(Colors.Transparent, item);
         }
 
-        [Test]
+        [Fact]
         public void NullInputs_ReturnNull()
         {
-            Assert.That(UiThread.Invoke(() => ((Drawing.Bitmap)null).ToSource()), Is.Null);
-            Assert.That(UiThread.Invoke(() => ((Imaging.BitmapSource)null).ToBitmap()), Is.Null);
+            Assert.Null(UiThread.Invoke(() => ((Drawing.Bitmap)null).ToSource()));
+            Assert.Null(UiThread.Invoke(() => ((Imaging.BitmapSource)null).ToBitmap()));
         }
 
-        [Test]
+        [Fact]
         public void ImageSourceEXTConverter_SplitsStatesByPipe()
         {
             var normalFile = CreatePng("normal.png", Drawing.Color.Red, 10, 5);
@@ -178,21 +176,21 @@ namespace Paway.WPF.UnitTest
                 return (ImageSourceEXT)converter.ConvertFrom(null, CultureInfo.InvariantCulture, normalFile + "|" + mouseFile);
             });
 
-            Assert.That(value, Is.Not.Null);
-            Assert.That(value.Normal, Is.Not.Null);
-            Assert.That(value.Mouse, Is.Not.Null);
-            Assert.That(value.Mouse, Is.Not.SameAs(value.Normal), "竖线分隔的两张图应分别落在常态与悬停");
-            Assert.That(value.Pressed, Is.SameAs(value.Mouse), "未给第三张时按下复用悬停");
+            Assert.NotNull(value);
+            Assert.NotNull(value.Normal);
+            Assert.NotNull(value.Mouse);
+            Assert.NotSame(value.Normal, value.Mouse);  // 竖线分隔的两张图应分别落在常态与悬停
+            Assert.Same(value.Mouse, value.Pressed);  // 未给第三张时按下复用悬停
             var sizes = UiThread.Invoke(() => new[]
             {
                 ((Imaging.BitmapSource)value.Normal).PixelWidth,
                 ((Imaging.BitmapSource)value.Mouse).PixelWidth
             });
-            Assert.That(sizes[0], Is.EqualTo(10));
-            Assert.That(sizes[1], Is.EqualTo(10));
+            Assert.Equal(10, sizes[0]);
+            Assert.Equal(10, sizes[1]);
         }
 
-        [Test]
+        [Fact]
         public void ImageSourceEXTConverter_SinglePathFillsAllStates()
         {
             var file = CreatePng("single.png", Drawing.Color.Green, 6, 6);
@@ -203,12 +201,12 @@ namespace Paway.WPF.UnitTest
                 return (ImageSourceEXT)converter.ConvertFrom(null, CultureInfo.InvariantCulture, file);
             });
 
-            Assert.That(value, Is.Not.Null);
-            Assert.That(value.Mouse, Is.SameAs(value.Normal));
-            Assert.That(value.Pressed, Is.SameAs(value.Normal));
+            Assert.NotNull(value);
+            Assert.Same(value.Normal, value.Mouse);
+            Assert.Same(value.Normal, value.Pressed);
         }
 
-        [Test]
+        [Fact]
         public void ImageSourceEXTConverter_InvalidPathReturnsNull()
         {
             var value = UiThread.Invoke(() =>
@@ -216,10 +214,10 @@ namespace Paway.WPF.UnitTest
                 var converter = new ImageSourceEXTConverter();
                 return converter.ConvertFrom(null, CultureInfo.InvariantCulture, Path.Combine(dir, "missing.png"));
             });
-            Assert.That(value, Is.Null, "图片加载失败应返回 null，不能把异常抛进 XAML 解析");
+            Assert.Null(value);  // 图片加载失败应返回 null，不能把异常抛进 XAML 解析
         }
 
-        [Test]
+        [Fact]
         public void ImageSourceEXT_StringConstructorLoadsStates()
         {
             var file = CreatePng("ctor.png", Drawing.Color.Orange, 12, 3);
@@ -228,7 +226,7 @@ namespace Paway.WPF.UnitTest
                 var value = new ImageSourceEXT(file);
                 return value.Normal == null ? -1 : ((Imaging.BitmapSource)value.Normal).PixelWidth;
             });
-            Assert.That(width, Is.EqualTo(12));
+            Assert.Equal(12, width);
         }
     }
 }
