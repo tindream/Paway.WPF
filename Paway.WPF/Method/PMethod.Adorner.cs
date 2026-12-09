@@ -1006,7 +1006,7 @@ namespace Paway.WPF
                 }
                 if (iProgressRound)
                 {
-                    panel.Children.Add(new Progress
+                    panel.Children.Add(new ProgressAnimation
                     {
                         Margin = new Thickness(30),
                         Width = 120,

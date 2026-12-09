@@ -15,9 +15,9 @@ namespace Paway.WPF
     /// <summary>
     /// Window圆点进度条
     /// </summary>
-    [TemplateVisualState(GroupName = Progress.GroupActive, Name = Progress.StateActive)]
-    [TemplateVisualState(GroupName = Progress.GroupActive, Name = Progress.StateInactive)]
-    public partial class Progress : Control
+    [TemplateVisualState(GroupName = GroupActive, Name = StateActive)]
+    [TemplateVisualState(GroupName = GroupActive, Name = StateInactive)]
+    public partial class ProgressAnimation : Control
     {
         #region GroupActive
         /// <summary>
@@ -41,15 +41,15 @@ namespace Paway.WPF
         /// <summary>
         /// </summary>
         public static readonly DependencyProperty IsActiveProperty =
-            DependencyProperty.Register(nameof(IsActive), typeof(bool), typeof(Progress), new PropertyMetadata(true, new PropertyChangedCallback(IsActiveChanged)));
+            DependencyProperty.Register(nameof(IsActive), typeof(bool), typeof(ProgressAnimation), new PropertyMetadata(true, new PropertyChangedCallback(IsActiveChanged)));
         /// <summary>
         /// </summary>
         public static readonly DependencyProperty TemplateSettingsProperty =
-            DependencyProperty.Register(nameof(TemplateSettings), typeof(ProgressTemplate), typeof(Progress), new PropertyMetadata(null));
+            DependencyProperty.Register(nameof(TemplateSettings), typeof(ProgressTemplate), typeof(ProgressAnimation), new PropertyMetadata(null));
         /// <summary>
         /// </summary>
         public static readonly DependencyProperty ItemBrushProperty =
-            DependencyProperty.RegisterAttached(nameof(ItemBrush), typeof(BrushEXT), typeof(Progress),
+            DependencyProperty.RegisterAttached(nameof(ItemBrush), typeof(BrushEXT), typeof(ProgressAnimation),
                 new PropertyMetadata(new BrushEXT()));
 
         #endregion
@@ -89,9 +89,9 @@ namespace Paway.WPF
 
         /// <summary>
         /// </summary>
-        public Progress()
+        public ProgressAnimation()
         {
-            DefaultStyleKey = typeof(Progress);
+            DefaultStyleKey = typeof(ProgressAnimation);
             TemplateSettings = new ProgressTemplate(60);
         }
         /// <summary>
@@ -104,7 +104,7 @@ namespace Paway.WPF
         }
         private static void IsActiveChanged(DependencyObject obj, DependencyPropertyChangedEventArgs args)
         {
-            if (obj is Progress progress)
+            if (obj is ProgressAnimation progress)
             {
                 var isActive = (bool)args.NewValue;
                 progress.UpdateState(isActive);
@@ -114,7 +114,7 @@ namespace Paway.WPF
         {
             if (hasAppliedTemplate)
             {
-                string state = isActive ? Progress.StateActive : Progress.StateInactive;
+                string state = isActive ? StateActive : StateInactive;
                 VisualStateManager.GoToState(this, state, true);
             }
         }

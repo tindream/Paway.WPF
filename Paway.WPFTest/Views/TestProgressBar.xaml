@@ -20,9 +20,9 @@
 
                 <TextBlock Margin="0,10,0,4" FontWeight="Bold" Text="1. 不确定进度 Progress（IsActive 由控件内部维护，仅可读）"/>
                 <StackPanel Orientation="Horizontal">
-                    <Progress Name="progress" Width="36" Height="36"/>
-                    <Progress Width="36" Height="36" Margin="16,0,0,0" ItemBrush="#FFF8331E"/>
-                    <Progress Width="36" Height="36" Margin="16,0,0,0" ItemBrush="#FF2DB84D"/>
+                    <ProgressAnimation Name="progress" Width="36" Height="36"/>
+                    <ProgressAnimation Width="36" Height="36" Margin="16,0,0,0" ItemBrush="#FFF8331E"/>
+                    <ProgressAnimation Width="36" Height="36" Margin="16,0,0,0" ItemBrush="#FF2DB84D"/>
                 </StackPanel>
 
                 <TextBlock Margin="0,10,0,4" FontWeight="Bold" Text="2. 进度条 ProgressBarEXT（动画值 + 文本）"/>
