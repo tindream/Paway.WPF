@@ -5,7 +5,15 @@
     <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="pack://application:,,,/Paway.WPF;component\Resources\Default.xaml" />
     </ResourceDictionary.MergedDictionaries>
-
+    <Style x:Key="PathPointer" TargetType="{x:Type Path}" >
+        <Setter Property="Stretch" Value="Fill" />
+        <Setter Property="Height" Value="3" />
+        <Setter Property="Fill" Value="{StaticResource ThemeColor}"/>
+        <Setter Property="Data" Value="M10,0 0,1 0,2 10,3z"/>
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    
     <Style TargetType="{x:Type local:ProgressBoard}" BasedOn="{StaticResource Config}">
         <Setter Property="Margin" Value="2"/>
         <Setter Property="Maximum" Value="100"/>
@@ -46,6 +54,7 @@
                             </Path.Data>
                         </Path>
                         <Ellipse Stroke="#949494" StrokeThickness="7" />
+                        <!--Stretch="Fill" 不能少：RenderTransformOrigin(1,0.5) 落不到控件中心-->
                         <Path Name="Path_Pointer" Style="{StaticResource PathPointer}" RenderTransformOrigin="1,0.5">
                             <Path.RenderTransform>
                                 <TransformGroup>

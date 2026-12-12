@@ -131,8 +131,8 @@ namespace Paway.WPF
             if (value == null || value == DBNull.Value) result = false;
             else if (value is Enum)
             {
-                var valueNormal = value.GetHashCode();
-                var valueReg = parameter.ToInt();
+                var valueNormal = System.Convert.ToInt64(value);
+                var valueReg = parameter.ToLong();
                 result = valueNormal == valueReg;
             }
             else result = value.ToString() == parameter.ToStrings();
@@ -167,8 +167,8 @@ namespace Paway.WPF
             if (value == null || value == DBNull.Value) result = false;
             else if (value is Enum)
             {
-                var valueNormal = value.GetHashCode();
-                var valueReg = parameter.ToInt();
+                var valueNormal = System.Convert.ToInt64(value);
+                var valueReg = parameter.ToLong();
                 result = valueNormal > valueReg;
             }
             else
@@ -206,8 +206,8 @@ namespace Paway.WPF
             if (value == null || value == DBNull.Value) result = false;
             else if (value is Enum)
             {
-                var valueNormal = value.GetHashCode();
-                var valueReg = parameter.ToInt();
+                var valueNormal = System.Convert.ToInt64(value);
+                var valueReg = parameter.ToLong();
                 result = valueNormal < valueReg;
             }
             else
@@ -242,8 +242,8 @@ namespace Paway.WPF
             if (value == null || value == DBNull.Value) result = false;
             else if (value is Enum)
             {
-                var valueNormal = value.GetHashCode();
-                var valueReg = parameter.ToInt();
+                var valueNormal = System.Convert.ToInt64(value);
+                var valueReg = parameter.ToLong();
                 result = (valueNormal & valueReg) != 0;
             }
             return result;
@@ -274,9 +274,9 @@ namespace Paway.WPF
             if (value == null || value == DBNull.Value) result = false;
             else if (value is Enum)
             {
-                var valueNormal = value.GetHashCode();
-                var valueParameter = parameter.ToInt();
-                result = (valueNormal & valueParameter) == valueParameter;
+                var valueNormal = System.Convert.ToInt64(value);
+                var valueReg = parameter.ToLong();
+                result = (valueNormal & valueReg) == valueReg;
             }
             else
             {
@@ -316,11 +316,11 @@ namespace Paway.WPF
         internal static bool Test(object value, object parameter)
         {
             bool result;
-            var valueParameter = parameter.ToInt();
+            var valueParameter = parameter.ToLong();
             if (value == null || value == DBNull.Value) result = false;
             else if (value is Enum)
             {
-                var valueNormal = value.GetHashCode();
+                var valueNormal = System.Convert.ToInt64(value);
                 if (valueParameter.ToStrings() == parameter.ToStrings())
                 {
                     result = (valueParameter & valueNormal) == valueNormal;

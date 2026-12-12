@@ -23,7 +23,6 @@ namespace Paway.WPF
     {
         static PConfig()
         {
-            FontAwesome = new FontFamily(new Uri(@"pack://application:,,,/Paway.WPF;component/Resources/Resource/"), "./#fontawesome");
             MergeThemeResource();
         }
         /// <summary>
@@ -100,10 +99,23 @@ namespace Paway.WPF
         {
             language.Clone(LanguageBase);
         }
+        private static FontFamily _fontAwesome;
         /// <summary>
         /// QuartZ字体
+        /// <para>pack URI 只能在与 WPF 资源系统同一线程（UI 线程）上解析，后台线程构造会抛 UriFormatException；</para>
+        /// <para>这里改成首次访问时惰性创建，非 UI 线程先返回 null，等 UI 线程访问时自动补上</para>
         /// </summary>
-        public static FontFamily FontAwesome { get; private set; }
+        public static FontFamily FontAwesome
+        {
+            get
+            {
+                if (_fontAwesome == null && Application.Current != null && Application.Current.Dispatcher.CheckAccess())
+                {
+                    _fontAwesome = new FontFamily(new Uri(@"pack://application:,,,/Paway.WPF;component/Resources/Resource/"), "./#fontawesome");
+                }
+                return _fontAwesome;
+            }
+        }
         /// <summary>
         /// 虚拟键盘状态
         /// </summary>

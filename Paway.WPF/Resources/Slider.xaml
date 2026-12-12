@@ -317,6 +317,10 @@
             <Trigger Property="UIElement.IsKeyboardFocused" Value="True">
                 <Setter Property="TextElement.Foreground" TargetName="Thumb" Value="#FF0000FF"/>
             </Trigger>
+            <Trigger Property="ButtonType" Value="Image">
+                <!--图标模式：宽/高跟随 Thumb 的固定边（另一条边为 Auto 时由图片比例推出）-->
+                <Setter Property="FrameworkElement.Width" TargetName="Thumb" Value="Auto"/>
+            </Trigger>
         </ControlTemplate.Triggers>
     </ControlTemplate>
     <ControlTemplate x:Key="SliderVertical" TargetType="{x:Type local:SliderEXT}">
@@ -397,6 +401,9 @@
             </Trigger>
             <Trigger Property="UIElement.IsKeyboardFocused" Value="True">
                 <Setter Property="TextElement.Foreground" TargetName="Thumb" Value="#FF0000FF"/>
+            </Trigger>
+            <Trigger Property="ButtonType" Value="Image">
+                <Setter Property="FrameworkElement.Height" TargetName="Thumb" Value="Auto"/>
             </Trigger>
         </ControlTemplate.Triggers>
     </ControlTemplate>

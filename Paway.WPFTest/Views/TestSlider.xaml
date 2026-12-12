@@ -14,14 +14,14 @@
     <Border BorderBrush="LightGray" Margin="10" Background="{StaticResource ThemeBackground}">
         <ScrollViewerEXT VerticalScrollBarVisibility="Auto">
             <StackPanel Width="420" Margin="10" HorizontalAlignment="Left">
-                <SliderEXT Name="sliderAnim" Title="动画" TitleMinWidth="60"
+                <SliderEXT Name="sliderAnim" Title="动画" TitleMinWidth="70"
                            AnimationValue="{Binding Value}" TickFrequency="10" SmallChange="1"/>
+                <SliderEXT Title="刻度值" TitleMinWidth="70" ShowTrackText="True" TickPlacement="TopLeft" TickFrequency="10" AnimationValue="{Binding Value}" TrackButtonWidth="14" TrackButtonHeight="21"/>
+                <SliderEXT Title="方形按钮" TitleMinWidth="70" ButtonType="Rect" TrackHeight="6"
+                           TrackButtonWidth="16" TrackButtonHeight="16" AnimationValue="{Binding Value}"/>
+                <SliderEXT Title="图标按钮" TitleMinWidth="70" ButtonType="Image"
+                           ButtonImage="pack://application:,,,/Paway.Test;component/Images/slider.png" AnimationValue="{Binding Value}" Cursor="Hand" TrackButtonHeight="26" />
                 <TextBlock Margin="0,0,0,6" Opacity="0.8" Text="{Binding Value, ElementName=sliderAnim, StringFormat={}当前值：{0:0.##}}"/>
-                <SliderEXT Title="刻度值" TitleMinWidth="60" ShowTrackText="True" TickPlacement="TopLeft" TickFrequency="10" Value="30"/>
-                <SliderEXT Title="方形按钮" TitleMinWidth="60" ButtonType="Rect" TrackHeight="6"
-                           TrackButtonWidth="14" TrackButtonHeight="14" Value="50"/>
-                <SliderEXT Title="图标按钮" TitleMinWidth="60" ButtonType="Image"
-                           ButtonImage="pack://application:,,,/Paway.Test;component/Images/slider.png" Value="70"/>
                 <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
                     <SliderEXT TitleMinWidth="60" Orientation="Vertical" Height="120" Width="30"
                                VerticalAlignment="Center" Value="40"/>

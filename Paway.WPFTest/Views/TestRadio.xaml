@@ -20,10 +20,9 @@
 
                 <TextBlock Margin="0,10,0,4" FontWeight="Bold" Text="1. RadioBox 分组 A"/>
                 <WrapPanel Name="groupA" ToggleButton.Checked="Radio_Changed">
-                    <RadioBox Content="选项 1" GroupName="A" IsChecked="True"/>
+                    <RadioBox Content="选项 1" GroupName="A" />
                     <RadioBox Content="选项 2" GroupName="A"/>
                     <RadioBox Content="选项 3（禁用）" GroupName="A" IsEnabled="False"/>
-                    <RadioBox Content="三态 null（半透明点）" IsChecked="{x:Null}"/>
                 </WrapPanel>
 
                 <TextBlock Margin="0,10,0,4" FontWeight="Bold" Text="2. RadioButtonEXT 分段按钮 分组 B"/>
