@@ -3,15 +3,12 @@
 		<UseWPF>true</UseWPF>
 		<OutputType>WinExe</OutputType>
 		<TargetFrameworks>net48</TargetFrameworks>
-		<!--不自动生成程序集信息(版本号)-->
-		<GenerateAssemblyInfo>false</GenerateAssemblyInfo>
 		<GeneratePackageOnBuild>false</GeneratePackageOnBuild>
 		<AssemblyName>Paway.Keyboard</AssemblyName>
 		<RootNamespace>Paway.Keyboard</RootNamespace>
 		<PlatformTarget>AnyCPU</PlatformTarget>
 		<AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
 		<OutputPath>..\bin\$(Configuration)\Keyboard</OutputPath>
-		<NoWarn>$(NoWarn);NETSDK1049;MSB3277</NoWarn>
 		<ApplicationIcon>logo.ico</ApplicationIcon>
 	</PropertyGroup>
 	<Target Name="PostBuild" AfterTargets="PostBuildEvent">

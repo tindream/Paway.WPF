@@ -12,7 +12,23 @@
 		<RootNamespace>Paway.WPF</RootNamespace>
 		<PlatformTarget>AnyCPU</PlatformTarget>
 		<OutputPath>..\bin\$(Configuration)</OutputPath>
-		<NoWarn>$(NoWarn);NU1900,NETSDK1049;CA1416,CA1806;CS0109,CS0618;IDE0017,IDE0056,IDE0057,IDE0060,IDE0063,IDE0066,IDE0130;MSB3277</NoWarn>
+	</PropertyGroup>
+	<!--
+		net462/net48 走 Microsoft.NET.Build.Extensions.NETFramework.targets 的
+		ImplicitlyExpandNETStandardFacades，它在 NETStandardInbox != true 时会调用
+		GetDependsOnNETStandard 任务，把 @(Reference) 里每一项当文件读程序集元数据。
+		本机 v4.6.2/v4.8 引用程序集根目录没有 netstandard.dll（inbox 判断只看根目录），
+		所以该分支必然进入；VS 里多项目并行时如果正好读到别的项目正在写入的输出
+		（bin 是共享 OutputPath），就会报 warning NETSDK1049「解析的文件包含错误图像…」。
+
+		本项目引用的包（BouncyCastle net461 / log4net net462 / NPinyin net45 /
+		Paway.Helper net462）都不依赖 .NET Standard 2.0，命令行下该任务的返回值本来就是
+		false，显式声明等价的 false 只是让它不再去读那些文件，编译产物不变。
+		Paway.Model 的 net462 确实需要 facades（关掉会 MC1000），因此不能放到
+		Directory.Build.props 全局关闭，只在本项目收口。
+	-->
+	<PropertyGroup Condition="'$(TargetFramework)' == 'net462' or '$(TargetFramework)' == 'net48'">
+		<DependsOnNETStandard>false</DependsOnNETStandard>
 	</PropertyGroup>
 
 	<ItemGroup>

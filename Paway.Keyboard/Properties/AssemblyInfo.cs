@@ -9,8 +9,6 @@ using System.Windows;
 
 [assembly: AssemblyCopyright("Copyright ©  2025-2025")]
 [assembly: AssemblyDescription("Keyboard")]
-[assembly: AssemblyTitle("WPF Keyboard")]
-[assembly: AssemblyProduct("Paway.Keyboard")]
 
 // 将 ComVisible 设置为 false 会使此程序集中的类型
 //对 COM 组件不可见。如果需要从 COM 访问此程序集中的类型
@@ -35,14 +33,3 @@ using System.Windows;
                                               //(未在页面中找到资源时使用，
                                               //、应用程序或任何主题专用资源字典中找到时使用)
 )]
-
-
-// 程序集的版本信息由下列四个值组成: 
-//
-//      主版本
-//      次版本
-//      生成号
-//      修订号
-//
-[assembly: AssemblyVersion("1.0.0.0")]
-[assembly: AssemblyFileVersion("1.0.0.0")]
