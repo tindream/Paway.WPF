@@ -1,5 +1,6 @@
 ﻿using Xunit;
 using Paway.WPF.UnitTest.Infrastructure;
+using Paway.Helper;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -55,6 +56,19 @@ namespace Paway.WPF.UnitTest
             Assert.Contains("第一次", content);  // 已有语言包不被新对象覆盖
             Assert.DoesNotContain("second", content);
             Assert.Equal("第一次", PConfig.LanguageBase.Login);  // 切换语言后当前语言取自语言包文件
+        }
+
+        [Fact]
+        public void Reset_MissingKeyFallsBackToAttributeOrName()
+        {
+            var file = Path.Combine(dir, "fallback.xml");
+            UiThread.Invoke(() => LanguageHelper.Reset(file, new LanguageBaseInfo { Login = "登录中" }, "fallback"));
+            //语言包里没有的键要回退：枚举描述取 Description 特性，文本取成员名，不能返回 null
+            //（返回 null 会让 EnumList 列表项为空，PropertyHelper 的 Text() 兜底比较直接 NRE）
+            Assert.Equal("渐入", UiThread.Invoke(() => TransitionType.FadeIn.Description()));
+            Assert.Equal("Name", UiThread.Invoke(() => typeof(System.Windows.FrameworkElement).GetProperty("Name").Text()));
+            //语言包里有的键仍取译文
+            Assert.Equal("登录中", UiThread.Invoke(() => typeof(LanguageBaseInfo).GetProperty(nameof(LanguageBaseInfo.Login)).Text()));
         }
 
     }

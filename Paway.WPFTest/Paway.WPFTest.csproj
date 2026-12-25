@@ -10,6 +10,7 @@
 		<AssemblyName>Paway.Test</AssemblyName>
 		<RootNamespace>Paway.Test</RootNamespace>
 		<PlatformTarget>AnyCPU</PlatformTarget>
+		<!--生成时是否在输出路径末尾自动加上目标框架（TFM）子文件夹-->
 		<AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
 		<OutputPath>..\bin\$(Configuration)\Test</OutputPath>
 		<!-- 清除全部语言目录 -->

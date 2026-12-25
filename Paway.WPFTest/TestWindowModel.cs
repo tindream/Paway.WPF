@@ -73,7 +73,13 @@ namespace Paway.Test
             if (listView1.SelectedItem is IListViewItem info)
             {
                 Action(info.Text);
-                //listView1.SelectedIndex = -1;
+                switch (info.Text)
+                {
+                    case "悬浮窗":
+                    case "选择颜色":
+                        listView1.SelectedIndex = -1;
+                        break;
+                }
             }
         }
         public override bool Action(string item)

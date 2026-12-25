@@ -67,13 +67,20 @@ namespace Paway.WPF
         private static void ConverHelper_DescriptionAttrEvent(DescriptionEventArgs obj)
         {
             var key = $"{obj.Name}_{languageName}";
-            if (!LanguageCache.ContainsKey(key))
+            if (!LanguageCache.TryGetValue(key, out var result))
             {
-                if (languageObj.Property(obj.Name) != null && languageObj.GetValue(obj.Name) is string language)
-                    LanguageCache.TryAdd(key, language);
-                else LanguageCache.TryAdd(key, null);
+                result = null;
+                if (languageObj != null && languageObj.Property(obj.Name) != null)
+                {
+                    result = languageObj.GetValue(obj.Name) as string;
+                }
+                LanguageCache.TryAdd(key, result);
             }
-            obj.Result = LanguageCache[key];
+            //没配译文时置 Cancel 交还调用方回退（枚举取 Description 特性/成员名，文本取 Text 特性/属性名）；
+            //原实现把 null 当有效结果写回，EnumHelper.Description 返回 null，AttributeHelper.Text 也返回 null，
+            //PropertyHelper.Property 的 Text() 兜底比较就会 NRE
+            obj.Cancel = result == null;
+            obj.Result = result;
         }
 
         #endregion

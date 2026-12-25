@@ -32,9 +32,12 @@
 	<ItemGroup>
 		<PackageReference Include="Paway.Utils" Version="2.8.2" />
 		<ProjectReference Include="..\Paway.WPF\Paway.WPF.csproj" />
-		<PackageReference Include="Paway.Runtime.Plot" Version="1.0.6" />
 		<PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
 		<PackageReference Include="Microsoft.Xaml.Behaviors.Wpf" Version="1.1.161" />
+	</ItemGroup>
+	<!--以下引用未加入NuGet包-->
+	<ItemGroup>
+		<PackageReference Include="Paway.Runtime.Plot" Version="1.0.6" />
 	</ItemGroup>
 	<ItemGroup Condition="$(TargetFramework) == 'net462' or $(TargetFramework) == 'net48'">
 		<Reference Include="Microsoft.CSharp" />
